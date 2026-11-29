@@ -3,7 +3,8 @@
 ## Reporting
 
 Report vulnerabilities privately through GitHub's
-**Security → Report a vulnerability** on this repository. Include the version
+**Security → Report a vulnerability** on this repository, or by email to
+iletisim@korayoner.dev. Include the version
 (`cloak --version`), the smallest synthetic reproduction and the boundary you
 believe is affected. Please do not open public issues for security findings
 and never attach real personal data.
