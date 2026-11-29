@@ -86,6 +86,39 @@ const S = {
     en: "Runs in your browser. The engine has no network access; nothing you open leaves this page.",
     tr: "Tarayıcınızda çalışır. Motorun ağ erişimi yoktur; açtığınız hiçbir şey bu sayfadan çıkmaz.",
   },
+  privacy_link: { en: "Privacy", tr: "Gizlilik ve aydınlatma" },
+  close: { en: "Close", tr: "Kapat" },
+  pn_title: { en: "Privacy notice", tr: "Gizlilik ve aydınlatma bildirimi" },
+  pn_who: {
+    en: "CloakDB Studio is published by Koray Öner as part of the open-source CloakDB project. Contact: iletisim@korayoner.dev.",
+    tr: "CloakDB Studio, açık kaynak CloakDB projesinin parçası olarak Koray Öner tarafından yayımlanır. İletişim: iletisim@korayoner.dev.",
+  },
+  pn_files_h: { en: "Files you open", tr: "Açtığınız dosyalar" },
+  pn_files: {
+    en: "Catalogs, policies, data files and reports are read by your browser and processed in this page's memory by the WebAssembly engine. They are not uploaded, stored or sent anywhere: the engine has no network access and the page's security policy allows no connection to other sites. Closing or reloading the tab discards them. The publisher therefore processes no personal data through the Studio.",
+    tr: "Katalog, politika, veri dosyası ve raporlar tarayıcınız tarafından okunur ve bu sayfanın belleğinde WebAssembly motoruyla işlenir. Hiçbir yere yüklenmez, saklanmaz, gönderilmez: motorun ağ erişimi yoktur ve sayfanın güvenlik politikası başka sitelere bağlantıya izin vermez. Sekmeyi kapatmak ya da yenilemek hepsini siler. Bu nedenle yayımlayan taraf Studio aracılığıyla kişisel veri işlemez.",
+  },
+  pn_device_h: { en: "What is kept on your device", tr: "Cihazınızda tutulanlar" },
+  pn_device: {
+    en: "Only your language choice, in browser storage under the key cloakdb-studio-lang. There are no cookies, no analytics and no third-party resources.",
+    tr: "Yalnızca dil tercihiniz, tarayıcı deposunda cloakdb-studio-lang anahtarıyla. Çerez, analitik ya da üçüncü taraf kaynak kullanılmaz.",
+  },
+  pn_host_h: { en: "Hosting", tr: "Barındırma" },
+  pn_host: {
+    en: "The page is served by GitHub Pages. To deliver it, GitHub processes connection data such as your IP address under its own privacy statement. The publisher receives no visitor logs.",
+    tr: "Sayfa GitHub Pages üzerinden sunulur. GitHub, sayfayı iletmek için IP adresi gibi bağlantı verilerini kendi gizlilik bildirimine göre işler. Yayımlayan taraf ziyaretçi kaydı almaz.",
+  },
+  pn_host_link: { en: "GitHub Privacy Statement", tr: "GitHub Gizlilik Bildirimi" },
+  pn_sample_h: { en: "Sample data", tr: "Örnek veri" },
+  pn_sample: {
+    en: "The sample database and every masked value shown are invented. Generated company names are assembled from a dictionary of place names, sectors and company forms, so a generated name may coincide with a real business. Any such match is accidental and says nothing about that business.",
+    tr: "Örnek veritabanı ve gösterilen tüm maskeli değerler uydurmadır. Üretilen şirket unvanları yer adı, sektör ve şirket türü sözlüklerinden birleştirilir; bu yüzden üretilen bir unvan gerçek bir işletmenin adıyla tesadüfen aynı olabilir. Böyle bir eşleşme tamamen rastlantısaldır ve o işletme hakkında hiçbir şey ifade etmez.",
+  },
+  pn_own_h: { en: "If you open your own data", tr: "Kendi verinizi açarsanız" },
+  pn_own: {
+    en: "You remain the data controller for it under KVKK and GDPR; the Studio does not transfer it to anyone. Prefer synthetic or already masked data: masked output can still be personal data, which is what the Risk tab measures.",
+    tr: "KVKK ve GDPR bakımından bu verinin sorumlusu siz olmaya devam edersiniz; Studio onu kimseye aktarmaz. Sentetik ya da önceden maskelenmiş veri kullanmanız önerilir: maskeli çıktı hâlâ kişisel veri niteliği taşıyabilir; Risk sekmesi bunu ölçer.",
+  },
   engine: { en: v => `Engine ${v}, WebAssembly`, tr: v => `Motor ${v}, WebAssembly` },
   engine_failed: {
     en: m => `Could not load the CloakDB engine. Build it with "cargo studio" and serve the repository over HTTP. (${m})`,

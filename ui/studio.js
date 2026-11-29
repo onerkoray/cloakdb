@@ -577,6 +577,7 @@ function wire() {
     });
   }
   for (const b of document.querySelectorAll("#lang button")) b.addEventListener("click", () => switchLang(b.dataset.lang));
+  $("privacy-open").addEventListener("click", () => $("privacy-notice").showModal());
   $("load-sample").addEventListener("click", loadSample);
   $("open-catalog").addEventListener("change", async e => { const f = await readFile(e.target); if (f) adoptCatalog(f.text); });
   $("open-policy").addEventListener("change", async e => {

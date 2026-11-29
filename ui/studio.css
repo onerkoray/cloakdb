@@ -219,3 +219,16 @@ dl.facts dd { margin: 0; font-family: var(--data); font-size: 12.5px; overflow-w
 .lang button:first-child { border-radius: var(--r) 0 0 var(--r); }
 .lang button:last-child { border-radius: 0 var(--r) var(--r) 0; }
 .bar .lang button[aria-pressed="true"] { background: #9fd0c9; color: var(--ink); border-color: #9fd0c9; }
+
+/* Privacy notice: a plain reading dialog, footer link styled as text. */
+button.link { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+#privacy-notice {
+  max-width: 640px; width: calc(100% - 32px); max-height: calc(100% - 48px); overflow: auto;
+  border: 1px solid var(--rule); border-radius: var(--r); padding: 22px 26px; background: var(--sheet); color: var(--ink);
+  font-size: 14px; line-height: 1.6;
+}
+#privacy-notice::backdrop { background: rgba(29, 43, 58, 0.45); }
+#privacy-notice h2 { font-size: 18px; margin: 0 0 8px; }
+#privacy-notice h3 { font-size: 14px; margin: 16px 0 2px; }
+#privacy-notice p { margin: 0; }
+#privacy-notice form { margin-top: 18px; text-align: right; }

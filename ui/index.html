@@ -74,7 +74,23 @@
 
   <footer class="foot">
     <span id="engine-status" data-i18n="loading_engine">Loading the engine</span>
-    <span><span data-i18n="privacy">Runs in your browser. The engine has no network access; nothing you open leaves this page.</span> <a href="https://github.com/onerkoray/cloakdb">GitHub</a></span>
+    <span><span data-i18n="privacy">Runs in your browser. The engine has no network access; nothing you open leaves this page.</span> <button type="button" class="link" id="privacy-open" data-i18n="privacy_link">Privacy</button> · <a href="https://github.com/onerkoray/cloakdb">GitHub</a></span>
   </footer>
+
+  <dialog id="privacy-notice" aria-labelledby="pn-title">
+    <h2 id="pn-title" data-i18n="pn_title">Privacy notice</h2>
+    <p data-i18n="pn_who"></p>
+    <h3 data-i18n="pn_files_h"></h3>
+    <p data-i18n="pn_files"></p>
+    <h3 data-i18n="pn_device_h"></h3>
+    <p data-i18n="pn_device"></p>
+    <h3 data-i18n="pn_host_h"></h3>
+    <p><span data-i18n="pn_host"></span> <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" data-i18n="pn_host_link">GitHub Privacy Statement</a></p>
+    <h3 data-i18n="pn_sample_h"></h3>
+    <p data-i18n="pn_sample"></p>
+    <h3 data-i18n="pn_own_h"></h3>
+    <p data-i18n="pn_own"></p>
+    <form method="dialog"><button type="submit" class="primary" data-i18n="close">Close</button></form>
+  </dialog>
 </body>
 </html>
