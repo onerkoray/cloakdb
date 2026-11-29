@@ -613,7 +613,7 @@ async function jobEditor(id) {
         h("button", { type: "button", onclick: save }, "Kaydet"),
         !isNew && h("button", { type: "button", class: "primary", onclick: async () => { if (await save()) startRun(id); } }, "Kaydet ve çalıştır"))
         : h("p", { class: "note" }, "Salt okunur: rolünüz işleri değiştirmeye izin vermiyor.")),
-    !isNew && approvalPanel({ ...job, options: savedOptions }, connections),
+    (!isNew && approvalPanel({ ...job, options: savedOptions }, connections)) || "",
     h("section", { class: "panel" }, h("h2", {}, "Genel"),
       h("div", { class: "fields" },
         h("label", { class: "field" }, "İş adı", name),

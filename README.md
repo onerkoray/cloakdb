@@ -1,5 +1,10 @@
 # CloakDB
 
+[![CI](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml/badge.svg)](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange)
+![PostgreSQL · MySQL · MariaDB · SQL Server](https://img.shields.io/badge/db-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB%20%7C%20SQL%20Server-336791)
+
 **Open-source test data platform for PostgreSQL, MySQL, MariaDB and SQL Server.** Copy production into
 staging, development or a partner's environment with every sensitive value
 replaced, foreign keys intact, formats valid, a subset if you want one, a
@@ -10,6 +15,15 @@ environments, a masked preview of any table and custom transformers as
 sandboxed WebAssembly plugins.
 
 > Türkçe: [README.tr.md](README.tr.md)
+
+<p align="center"><img src="docs/img/run.png" alt="A finished run: rows per table, the subset condition that followed the foreign keys, re-identification findings and the signed result" width="900"></p>
+
+| Jobs | Column rules | Transformers |
+|---|---|---|
+| ![Jobs list](docs/img/jobs.png) | ![Job editor with a transformer per column](docs/img/job.png) | ![Transformer catalogue](docs/img/transformers.png) |
+
+**Try the policy engine in your browser, no install:** [onerkoray.github.io/cloakdb](https://onerkoray.github.io/cloakdb/)
+(the Studio: the same Rust engine compiled to WebAssembly; nothing leaves the page).
 
 CloakDB follows the model of [Neosync](https://github.com/nucleuscloud/neosync)
 (connections → jobs → runs, column transformers, subsetting along foreign
