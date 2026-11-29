@@ -406,6 +406,7 @@ examples/plugins      example WebAssembly plugin
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the engine, server and runners fit together
 - [SECURITY.md](SECURITY.md): threat model and how to report a vulnerability
+- [PRIVACY.md](PRIVACY.md): privacy notice under KVKK and the GDPR, in English and Turkish
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version
 - [schemas/cloak-policy.schema.json](schemas/cloak-policy.schema.json): JSON Schema for policy files, for editor completion
 
