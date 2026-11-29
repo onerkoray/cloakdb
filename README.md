@@ -345,7 +345,7 @@ cloak verify   --report audit.json --pubkey company.pub
 - The UI is compiled into the binary and loads nothing from elsewhere
   (`default-src 'none'`).
 
-**What this does not guarantee.** Masking direct identifiers is necessary,
+**What this does not guarantee.** CloakDB is provided as is, without warranty (Apache-2.0, sections 7 and 8; see [PRIVACY.md](PRIVACY.md)), and users are responsible for how they use it and for their own legal assessment. Masking direct identifiers is necessary,
 not sufficient: combinations of kept columns can still single out a record.
 The risk report measures that; it does not fix it. Generated values are
 format-valid and may coincide with real values elsewhere, so staging data
@@ -406,7 +406,7 @@ examples/plugins      example WebAssembly plugin
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the engine, server and runners fit together
 - [SECURITY.md](SECURITY.md): threat model and how to report a vulnerability
-- [PRIVACY.md](PRIVACY.md): privacy notice under KVKK and the GDPR, in English and Turkish
+- [PRIVACY.md](PRIVACY.md): privacy notice and disclaimer (no warranty, user responsibility; KVKK and GDPR), in English and Turkish
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version
 - [schemas/cloak-policy.schema.json](schemas/cloak-policy.schema.json): JSON Schema for policy files, for editor completion
 
