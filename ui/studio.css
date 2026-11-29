@@ -13,6 +13,7 @@
   --erase: #7a848c;
   --numeric: #9a5b13;
   --keep: #b9c2bc;
+  --plugin: #1f5f8b;
   --high: #b42318;
   --medium: #a45d00;
   --good: #2f6f4f;
@@ -125,6 +126,7 @@ select, input[type=text], input[type=number] {
 .f-token { --family: var(--token); }
 .f-erase { --family: var(--erase); }
 .f-numeric { --family: var(--numeric); }
+.f-plugin { --family: var(--plugin); }
 .swatch[class*=" f-"], .chip { background: var(--family); }
 .chip { color: #fff; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 2px; white-space: nowrap; }
 .chip.f-keep { color: var(--ink); }
@@ -209,3 +211,11 @@ dl.facts dd { margin: 0; font-family: var(--data); font-size: 12.5px; overflow-w
   [role=tabpanel] { overflow: visible; }
   body { display: block; }
 }
+
+/* Language switch: two joined buttons, the active one filled. */
+.lang { display: inline-flex; margin-left: 6px; }
+.lang button { padding-inline: 9px; font-size: 12px; letter-spacing: 0.04em; }
+.lang button + button { margin-left: -1px; }
+.lang button:first-child { border-radius: var(--r) 0 0 var(--r); }
+.lang button:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.bar .lang button[aria-pressed="true"] { background: #9fd0c9; color: var(--ink); border-color: #9fd0c9; }

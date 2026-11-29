@@ -44,7 +44,7 @@ async function instantiate(source) {
       lastError = error;
     }
   }
-  throw new Error(`Could not load the CloakDB engine. Build it with "cargo studio" and serve the repository over HTTP. (${lastError?.message})`);
+  throw new Error(lastError?.message ?? "no candidate URL");
 }
 
 /** Fresh 256-bit entropy for an ephemeral run key, as hex. */
