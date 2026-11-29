@@ -22,7 +22,7 @@ sandboxed WebAssembly plugins.
 |---|---|---|
 | ![Jobs list](docs/img/jobs.png) | ![Job editor with a transformer per column](docs/img/job.png) | ![Transformer catalogue](docs/img/transformers.png) |
 
-**Try the policy engine in your browser, no install:** [onerkoray.github.io/cloakdb](https://onerkoray.github.io/cloakdb/)
+**Try the policy engine in your browser, no install:** [cloakdb.korayoner.dev](https://cloakdb.korayoner.dev/)
 (the Studio: the same Rust engine compiled to WebAssembly; nothing leaves the page).
 
 CloakDB follows the model of [Neosync](https://github.com/nucleuscloud/neosync)
