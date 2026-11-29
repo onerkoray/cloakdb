@@ -30,7 +30,7 @@ Arayüz Türkçedir.
 |---|---|---|
 | ![Jobs list](docs/img/jobs.png) | ![Job editor with a transformer per column](docs/img/job.png) | ![Transformer catalogue](docs/img/transformers.png) |
 
-**Kural motorunu kurulumsuz, tarayıcıda deneyin:** [onerkoray.github.io/cloakdb](https://onerkoray.github.io/cloakdb/)
+**Kural motorunu kurulumsuz, tarayıcıda deneyin:** [cloakdb.korayoner.dev](https://cloakdb.korayoner.dev/)
 (Studio: aynı Rust motoru WebAssembly'ye derlenmiş hâlde; veri sayfadan çıkmaz, arayüzü İngilizcedir).
 
 ## Denemek için
