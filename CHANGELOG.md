@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 — unreleased
+## 0.7.0 — 2026-11-29
 
 ### Added
 - **WebAssembly plugins** (`action: plugin`, wasmi interpreter): import-free
@@ -17,6 +17,13 @@
 - SQL Server loads 5,000 rows per statement through `OPENJSON`
   (41,155 rows: 11.8 s → 1.6 s); requires SQL Server 2016 or later.
 - Minimum Rust version 1.88.
+- The Studio speaks English and Turkish (browser language, remembered
+  switch), keeps plugin rules intact, explains that the browser preview cannot
+  run them, and offers `decimals` for noise. Deployed at
+  [cloakdb.korayoner.dev](https://cloakdb.korayoner.dev/).
+
+### Fixed
+- The job editor printed `null` under the title when approval was not required.
 
 ## 0.6.0
 

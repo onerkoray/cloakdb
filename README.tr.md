@@ -22,7 +22,7 @@ CloakDB bu modeli ticari ve operasyonel veriye uyarlar:
 - Varlık anahtarlı dönüşümler marjları ve teslim sürelerini birebir korur.
 - Kod karıştırma birebirdir (bijektif); birincil anahtarlar benzersiz kalır.
 
-Arayüz Türkçedir.
+Web arayüzü Türkçedir; CLI, motor ve ana belgeler ([README.md](README.md)) İngilizcedir. Studio iki dillidir.
 
 <p align="center"><img src="docs/img/run.png" alt="Tamamlanmış bir çalıştırma: tablo başına satır, yabancı anahtarları izleyen alt küme koşulu, yeniden tanımlama bulguları ve imzalı sonuç" width="900"></p>
 
@@ -31,7 +31,7 @@ Arayüz Türkçedir.
 | ![Jobs list](docs/img/jobs.png) | ![Job editor with a transformer per column](docs/img/job.png) | ![Transformer catalogue](docs/img/transformers.png) |
 
 **Kural motorunu kurulumsuz, tarayıcıda deneyin:** [cloakdb.korayoner.dev](https://cloakdb.korayoner.dev/)
-(Studio: aynı Rust motoru WebAssembly'ye derlenmiş hâlde; veri sayfadan çıkmaz, arayüzü İngilizcedir).
+(Studio: aynı Rust motoru WebAssembly'ye derlenmiş hâlde; veri sayfadan çıkmaz. Tarayıcı dili Türkçeyse Türkçe açılır, sağ üstteki EN/TR ile değiştirilir).
 
 ## Denemek için
 
@@ -54,7 +54,9 @@ girin. Parola her kullanıcı için `demo-parola-<ad>`:
 
 ### Tarayıcı Studio'su
 
-Studio, politika dosyalarını sunucu olmadan tarayıcıda deneyen WASM oyun alanıdır.
+Studio, politikaları sunucu olmadan tarayıcıda yazıp denetler: katalog, politika ve COPY ya da `pg_dump` dosyası açılır; her maskeli değer kaynağının yanında, şemaya karşı plan, yeniden tanımlama riski ve imzalı sonucun doğrulaması görünür. [cloakdb.korayoner.dev](https://cloakdb.korayoner.dev/) adresinde yayındadır. Eklentiler yalnızca sunucuda ve CLI'da çalışır.
+
+Yerelde çalıştırmak için modülü `cargo studio` ile derleyin.
 Windows'ta `cargo studio` için Visual Studio C++ Build Tools (MSVC bağlayıcısı) gerekir.
 Kurmak istemiyorsanız WASM dosyasını Docker içinde derleyin:
 
@@ -213,4 +215,11 @@ Risk, çalıştırma sırasında maskelenmiş çıktı üzerinden ölçülür:
 
 Doğrudan tanımlayıcıları maskelemek KVKK anlamında anonimleştirme için tek başına yeterli değildir. Risk raporu kalan riski ölçer, ortadan kaldırmaz. Üretilen değerler geçerli formattadır ve başka bir yerdeki gerçek bir değerle tesadüfen aynı olabilir. Bu yüzden staging verisi dışarıya yayımlanmamalıdır.
 
-Ayrıntılar ve CLI kullanımı: [README.md](README.md).
+## Belgeler
+
+- [README.md](README.md): CLI, güvenlik modeli, performans ve yol haritası (İngilizce)
+- [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md)
+
+## Lisans
+
+Apache-2.0
