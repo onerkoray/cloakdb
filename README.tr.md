@@ -1,5 +1,10 @@
 # CloakDB
 
+[![CI](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml/badge.svg)](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange)
+![PostgreSQL · MySQL · MariaDB · SQL Server](https://img.shields.io/badge/db-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB%20%7C%20SQL%20Server-336791)
+
 **PostgreSQL, MySQL, MariaDB ve SQL Server için açık kaynak test verisi platformu.** Üretim veritabanını
 staging, geliştirme ya da iş ortağı ortamına kopyalar. Hassas değerlerin
 hepsi değiştirilir. Yabancı anahtarlar bozulmaz, formatlar geçerli kalır.
@@ -18,6 +23,15 @@ CloakDB bu modeli ticari ve operasyonel veriye uyarlar:
 - Kod karıştırma birebirdir (bijektif); birincil anahtarlar benzersiz kalır.
 
 Arayüz Türkçedir.
+
+<p align="center"><img src="docs/img/run.png" alt="Tamamlanmış bir çalıştırma: tablo başına satır, yabancı anahtarları izleyen alt küme koşulu, yeniden tanımlama bulguları ve imzalı sonuç" width="900"></p>
+
+| İşler | Kolon kuralları | Dönüştürücüler |
+|---|---|---|
+| ![Jobs list](docs/img/jobs.png) | ![Job editor with a transformer per column](docs/img/job.png) | ![Transformer catalogue](docs/img/transformers.png) |
+
+**Kural motorunu kurulumsuz, tarayıcıda deneyin:** [onerkoray.github.io/cloakdb](https://onerkoray.github.io/cloakdb/)
+(Studio: aynı Rust motoru WebAssembly'ye derlenmiş hâlde; veri sayfadan çıkmaz, arayüzü İngilizcedir).
 
 ## Denemek için
 
