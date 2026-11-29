@@ -218,7 +218,7 @@ Doğrudan tanımlayıcıları maskelemek KVKK anlamında anonimleştirme için t
 ## Belgeler
 
 - [README.md](README.md): CLI, güvenlik modeli, performans ve yol haritası (İngilizce)
-- [PRIVACY.md](PRIVACY.md): gizlilik ve aydınlatma bildirimi (Studio, sunucu, örnek veri, KVKK/GDPR rolleri)
+- [PRIVACY.md](PRIVACY.md#gizlilik-ve-aydınlatma-metni): KVKK ve GDPR kapsamında gizlilik ve aydınlatma metni (Türkçe ve İngilizce)
 - [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md)
 
 ## Lisans

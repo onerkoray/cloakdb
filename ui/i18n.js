@@ -114,6 +114,12 @@ const S = {
     en: "The sample database and every masked value shown are invented. Generated company names are assembled from a dictionary of place names, sectors and company forms, so a generated name may coincide with a real business. Any such match is accidental and says nothing about that business.",
     tr: "Örnek veritabanı ve gösterilen tüm maskeli değerler uydurmadır. Üretilen şirket unvanları yer adı, sektör ve şirket türü sözlüklerinden birleştirilir; bu yüzden üretilen bir unvan gerçek bir işletmenin adıyla tesadüfen aynı olabilir. Böyle bir eşleşme tamamen rastlantısaldır ve o işletme hakkında hiçbir şey ifade etmez.",
   },
+  pn_rights_h: { en: "Writing to us, your rights", tr: "Bize yazdığınızda ve haklarınız" },
+  pn_rights: {
+    en: "If you email the address above, your message is processed to answer you. The full notice sets out the legal bases, recipients, retention and your rights under KVKK (art. 11) and the GDPR (arts. 15–22):",
+    tr: "Yukarıdaki adrese yazdığınızda mesajınız size yanıt vermek için işlenir. Hukuki sebepler, alıcılar, saklama süresi ve KVKK (m. 11) ile GDPR (m. 15–22) kapsamındaki haklarınız tam metinde yer alır:",
+  },
+  pn_full: { en: "Privacy notice (KVKK and GDPR)", tr: "Gizlilik ve aydınlatma metni (KVKK ve GDPR)" },
   pn_own_h: { en: "If you open your own data", tr: "Kendi verinizi açarsanız" },
   pn_own: {
     en: "You remain the data controller for it under KVKK and GDPR; the Studio does not transfer it to anyone. Prefer synthetic or already masked data: masked output can still be personal data, which is what the Risk tab measures.",
