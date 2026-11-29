@@ -5,14 +5,24 @@
 ![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange)
 ![PostgreSQL · MySQL · MariaDB · SQL Server](https://img.shields.io/badge/db-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB%20%7C%20SQL%20Server-336791)
 
-**Open-source test data platform for PostgreSQL, MySQL, MariaDB and SQL Server.** Copy production into
-staging, development or a partner's environment with every sensitive value
-replaced, foreign keys intact, formats valid, a subset if you want one, a
-measured re-identification risk and a signed record of what was done.
-Self-hosted, a single 15 MB binary, works without internet access. Users with
-roles, four-eyes approval of every job change, synthetic data for empty
-environments, a masked preview of any table and custom transformers as
-sandboxed WebAssembly plugins.
+**Open-source test data platform for PostgreSQL, MySQL, MariaDB and SQL Server.**
+CloakDB copies production into staging, development or a partner's
+environment with every sensitive value replaced, and keeps the data useful:
+foreign keys still join, formats stay valid, margins and lead times survive.
+
+- **Consistent masking.** Codes are scrambled bijectively with format-preserving
+  encryption (FF1), so primary keys stay unique and the same value maps to the
+  same output in every table of a run.
+- **Subsets along foreign keys.** Filter one table; its children follow.
+- **Measured risk.** Linkage keys and k-anonymity are measured on the masked
+  output; a risk gate can stop the run before anything is written.
+- **A record of what was done.** Every run is signed (Ed25519) and leaves a
+  masking report; the run key is ephemeral, so there is no mapping table to leak.
+- **Built for teams.** Users with roles, four-eyes approval of every job change,
+  schema-change detection, schedules, synthetic data for empty environments, a
+  masked preview of any table, and custom transformers as sandboxed WebAssembly
+  plugins.
+- **Self-hosted and offline.** One 15 MB binary, no internet access needed.
 
 > Türkçe: [README.tr.md](README.tr.md)
 
@@ -23,7 +33,7 @@ sandboxed WebAssembly plugins.
 | ![Jobs list](docs/img/jobs.png) | ![Job editor with a transformer per column](docs/img/job.png) | ![Transformer catalogue](docs/img/transformers.png) |
 
 **Try the policy engine in your browser, no install:** [cloakdb.korayoner.dev](https://cloakdb.korayoner.dev/)
-(the Studio: the same Rust engine compiled to WebAssembly; nothing leaves the page).
+(the Studio: the same Rust engine compiled to WebAssembly, in English and Turkish; nothing leaves the page).
 
 CloakDB follows the model of [Neosync](https://github.com/nucleuscloud/neosync)
 (connections → jobs → runs, column transformers, subsetting along foreign
@@ -31,7 +41,8 @@ keys), whose repository was archived in August 2025, and adapts it for
 commercial and operational data: exact decimal arithmetic for amounts,
 entity-keyed transformations that preserve margins and lead times, and
 bijective code scrambling so primary keys stay unique. The web app is in
-Turkish; the CLI and the engine are in English.
+Turkish; the CLI, the engine and this documentation are in English, and the
+Studio speaks both.
 
 **Status:** pre-1.0. 74 Rust tests (including the NIST FF1 vector), engine
 tests in Node, an end-to-end test that runs a real `pg_dump` of 160 k rows
@@ -52,13 +63,24 @@ The demo creates three users with known passwords: `yonetici` (admin),
 `demo-parola-<name>`.
 
 The demo starts PostgreSQL with a synthetic supply-chain database (`tedarik`)
-and an empty copy of its schema (`tedarik_staging`). Add both as connections
+and an empty copy of its schema (`tedarik_staging`). Every value in it is invented. Add both as connections
 (`postgres://postgres:synthetic-demo-only@postgres:5432/tedarik`, then
 `.../tedarik_staging`), create a job, press **Şemadan taslak oluştur** to draft
 rules from the schema, and run it.
 
-The browser Studio (a WASM playground for policies, no server) builds with
-`cargo studio`. On Windows that needs the MSVC linker from Visual Studio Build
+### Browser Studio
+
+<p align="center"><img src="docs/img/studio.png" alt="CloakDB Studio: column rules on the left, masked values next to their sources on the right" width="900"></p>
+
+The Studio writes and checks policies with no server: open a catalog, a policy
+and a COPY or `pg_dump` file, and see each masked value next to its source,
+the plan against the schema, the re-identification risk, and the signature
+check of a run result. It follows the browser language (English or Turkish)
+and remembers the EN/TR switch. It is deployed at
+[cloakdb.korayoner.dev](https://cloakdb.korayoner.dev/); plugins run only on
+the server and in the CLI.
+
+To run it locally, build the module with `cargo studio`. On Windows that needs the MSVC linker from Visual Studio Build
 Tools; without it, build the module in Docker:
 
 ```powershell
@@ -356,6 +378,9 @@ failure anywhere leaves nothing behind.
 4. **Done:** synthetic data from the schema, masked preview, WebAssembly
    plugins, FF1 fast path, overlapped reading and writing, OPENJSON loading
    for SQL Server.
+5. **Next:** client certificates for PostgreSQL, `verify-ca` for MySQL and SQL
+   Server, `UNIQUE` and `CHECK` constraints in synthetic data, and a plan
+   check that plugin output fits the column.
 
 ## Repository
 
@@ -365,15 +390,24 @@ crates/cloak-crypto   run keys, FF1 formats, Ed25519 attestations
 crates/cloak-faker    embedded Turkish dictionaries
 crates/cloak-policy   policy, catalog preflight, discover
 crates/cloak-server   cloak serve: REST API, auth, approval, SQLite store,
-                      PostgreSQL and MySQL engines, job runner
+                      PostgreSQL, MySQL/MariaDB and SQL Server engines,
+                      job runner, scheduler, reports
 crates/cloak-cli      the cloak binary
 crates/cloak-wasm     the engine for the browser playground
 web/                  web app (Turkish), compiled into the binary
-ui/                   browser playground for GitHub Pages
+ui/                   browser Studio (English and Turkish), on GitHub Pages
+docs/img/             screenshots
 examples/tedarik      synthetic supply-chain database, policy, e2e tests
 examples/tls          TLS checks against a private CA
 examples/plugins      example WebAssembly plugin
 ```
+
+## Further reading
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): how the engine, server and runners fit together
+- [SECURITY.md](SECURITY.md): threat model and how to report a vulnerability
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version
+- [schemas/cloak-policy.schema.json](schemas/cloak-policy.schema.json): JSON Schema for policy files, for editor completion
 
 ## License
 
