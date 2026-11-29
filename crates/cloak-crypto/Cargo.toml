@@ -1,0 +1,27 @@
+[package]
+name = "cloak-crypto"
+description = "Run keys, domain key derivation, FF1 format-preserving encryption and signed audit attestations for CloakDB"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+aes.workspace = true
+blake3.workspace = true
+ed25519-dalek.workspace = true
+fpe.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+# In the browser, entropy comes from crypto.getRandomValues via the caller.
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+getrandom.workspace = true
+
+[lints]
+workspace = true

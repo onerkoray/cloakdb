@@ -1,0 +1,8 @@
+version: 1
+tables:
+  public.suppliers:
+    supplier_code: { action: scramble, domain: supplier_code }
+  public.purchase_orders:
+    po_no: { action: set_null }
+    supplier_code: { action: scramble, domain: other_domain }
+    total_amount: { action: date_shift, domain: d, max_days: 5 }

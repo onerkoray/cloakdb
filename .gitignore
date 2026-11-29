@@ -1,0 +1,11 @@
+/target/
+/.cargo-cache/
+/.demo/
+*.dump
+*.sql.raw
+.env
+*.key
+/bench/
+/ui/pkg/
+/.backup/
+/Claude outputs/

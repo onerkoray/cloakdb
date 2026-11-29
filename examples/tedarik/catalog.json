@@ -1,0 +1,244 @@
+{
+  "tables": {
+    "public.products": {
+      "sku": {
+        "nullable": false,
+        "data_type": "character varying(16)",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 16
+      },
+      "category": {
+        "nullable": false,
+        "data_type": "text",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 2147483647
+      },
+      "unit_cost": {
+        "nullable": false,
+        "data_type": "numeric(12,2)",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      },
+      "list_price": {
+        "nullable": false,
+        "data_type": "numeric(12,2)",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      },
+      "product_name": {
+        "nullable": false,
+        "data_type": "text",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 2147483647
+      }
+    },
+    "public.contracts": {
+      "terms": {
+        "nullable": true,
+        "data_type": "text",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 2147483647
+      },
+      "end_date": {
+        "nullable": false,
+        "data_type": "date",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      },
+      "loaded_at": {
+        "nullable": false,
+        "data_type": "timestamp with time zone",
+        "generated": false,
+        "has_default": true,
+        "text_capacity": null
+      },
+      "start_date": {
+        "nullable": false,
+        "data_type": "date",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      },
+      "contract_no": {
+        "nullable": false,
+        "data_type": "character varying(20)",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 20
+      },
+      "annual_value": {
+        "nullable": false,
+        "data_type": "numeric(14,2)",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      },
+      "supplier_code": {
+        "nullable": false,
+        "data_type": "text",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 2147483647
+      }
+    },
+    "public.suppliers": {
+      "city": {
+        "nullable": true,
+        "data_type": "text",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 2147483647
+      },
+      "segment": {
+        "nullable": true,
+        "data_type": "text",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 2147483647
+      },
+      "created_at": {
+        "nullable": false,
+        "data_type": "timestamp with time zone",
+        "generated": false,
+        "has_default": true,
+        "text_capacity": null
+      },
+      "risk_score": {
+        "nullable": true,
+        "data_type": "numeric(5,2)",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      },
+      "company_name": {
+        "nullable": false,
+        "data_type": "text",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 2147483647
+      },
+      "supplier_code": {
+        "nullable": false,
+        "data_type": "text",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 2147483647
+      }
+    },
+    "public.purchase_orders": {
+      "notes": {
+        "nullable": true,
+        "data_type": "text",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 2147483647
+      },
+      "po_no": {
+        "nullable": false,
+        "data_type": "character varying(20)",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 20
+      },
+      "order_date": {
+        "nullable": false,
+        "data_type": "date",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      },
+      "total_amount": {
+        "nullable": false,
+        "data_type": "numeric(14,2)",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      },
+      "delivery_date": {
+        "nullable": false,
+        "data_type": "date",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      },
+      "supplier_code": {
+        "nullable": false,
+        "data_type": "text",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 2147483647
+      }
+    },
+    "public.purchase_order_lines": {
+      "sku": {
+        "nullable": false,
+        "data_type": "character varying(16)",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 16
+      },
+      "po_no": {
+        "nullable": false,
+        "data_type": "character varying(20)",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": 20
+      },
+      "line_no": {
+        "nullable": false,
+        "data_type": "integer",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      },
+      "quantity": {
+        "nullable": false,
+        "data_type": "integer",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      },
+      "unit_price": {
+        "nullable": false,
+        "data_type": "numeric(12,2)",
+        "generated": false,
+        "has_default": false,
+        "text_capacity": null
+      }
+    }
+  },
+  "version": 1,
+  "foreign_keys": [
+    {
+      "table": "public.contracts",
+      "column": "supplier_code",
+      "references_table": "public.suppliers",
+      "references_column": "supplier_code"
+    },
+    {
+      "table": "public.purchase_order_lines",
+      "column": "po_no",
+      "references_table": "public.purchase_orders",
+      "references_column": "po_no"
+    },
+    {
+      "table": "public.purchase_order_lines",
+      "column": "sku",
+      "references_table": "public.products",
+      "references_column": "sku"
+    },
+    {
+      "table": "public.purchase_orders",
+      "column": "supplier_code",
+      "references_table": "public.suppliers",
+      "references_column": "supplier_code"
+    }
+  ]
+}

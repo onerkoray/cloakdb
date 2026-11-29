@@ -1,0 +1,9 @@
+version: 1
+tables:
+  public.suppliers:
+    supplier_code: { action: scramble, domain: supplier_code, only: digits }
+    company_name:  { action: fake, kind: company_name, domain: supplier_name }
+  public.purchase_orders:
+    po_no:         { action: keep }
+    supplier_code: { action: scramble, domain: supplier_code, only: digits }
+    total_amount:  { action: noise, domain: amount, min_pct: -10, max_pct: 10 }

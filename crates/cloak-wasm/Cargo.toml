@@ -1,0 +1,29 @@
+[package]
+name = "cloak-wasm"
+description = "CloakDB engine for the browser: one JSON-in / JSON-out WebAssembly export"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cloak-core.workspace = true
+cloak-crypto.workspace = true
+cloak-policy.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+# The ABI shim in src/abi.rs needs `unsafe` for raw pointers; everything
+# else in the workspace forbids it.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"

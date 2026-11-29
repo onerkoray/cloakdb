@@ -1,0 +1,17 @@
+**
+!Cargo.toml
+!Cargo.lock
+!.cargo/
+!.cargo/**
+!crates/
+!crates/**
+!postgres/
+!postgres/**
+!web/
+!web/**
+!examples/
+!examples/Dockerfile
+!examples/tedarik/
+!examples/tedarik/**
+!examples/plugins/
+!examples/plugins/**

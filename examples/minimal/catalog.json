@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "tables": {
+    "public.suppliers": {
+      "supplier_code": { "nullable": false, "generated": false, "text_capacity": 2147483647, "data_type": "text", "has_default": false },
+      "company_name": { "nullable": false, "generated": false, "text_capacity": 2147483647, "data_type": "text", "has_default": false }
+    },
+    "public.purchase_orders": {
+      "po_no": { "nullable": false, "generated": false, "text_capacity": null, "data_type": "integer", "has_default": false },
+      "supplier_code": { "nullable": false, "generated": false, "text_capacity": 2147483647, "data_type": "text", "has_default": false },
+      "total_amount": { "nullable": false, "generated": false, "text_capacity": null, "data_type": "numeric(14,2)", "has_default": false }
+    }
+  },
+  "foreign_keys": [
+    { "table": "public.purchase_orders", "column": "supplier_code", "references_table": "public.suppliers", "references_column": "supplier_code" }
+  ]
+}

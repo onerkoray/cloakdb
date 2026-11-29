@@ -1,0 +1,16 @@
+[package]
+name = "cloak-faker"
+description = "Deterministic, air-gapped fake data generation for CloakDB"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+blake3.workspace = true
+cloak-crypto.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true

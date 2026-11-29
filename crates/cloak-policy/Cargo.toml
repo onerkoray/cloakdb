@@ -1,0 +1,17 @@
+[package]
+name = "cloak-policy"
+description = "Policy-as-code parsing, catalog preflight and PII discovery for CloakDB"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+cloak-faker.workspace = true
+serde.workspace = true
+serde_yaml_ng.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

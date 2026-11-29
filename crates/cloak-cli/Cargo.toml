@@ -1,0 +1,28 @@
+[package]
+name = "cloak-cli"
+description = "CloakDB command line: deterministic, policy-driven anonymisation of PostgreSQL dumps"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "cloak"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+cloak-core = { workspace = true, features = ["plugins"] }
+cloak-crypto.workspace = true
+cloak-policy.workspace = true
+cloak-server.workspace = true
+tokio = { version = "1.54", features = ["rt-multi-thread"] }
+serde_json.workspace = true
+wat = "1"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+blake3.workspace = true

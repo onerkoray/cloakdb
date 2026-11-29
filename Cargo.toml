@@ -1,0 +1,59 @@
+[workspace]
+members = [
+    "crates/cloak-crypto",
+    "crates/cloak-faker",
+    
+    "crates/cloak-policy",
+    "crates/cloak-core",
+    "crates/cloak-cli",
+    "crates/cloak-wasm",
+    "crates/cloak-server",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.7.0"
+edition = "2024"
+rust-version = "1.88"
+license = "Apache-2.0"
+repository = "https://github.com/onerkoray/cloakdb"
+
+[workspace.dependencies]
+aes = { version = "0.8", features = ["zeroize"] }
+blake3 = { version = "1.8", features = ["zeroize"] }
+clap = { version = "4.5", features = ["derive"] }
+ed25519-dalek = { version = "2.1", features = ["zeroize"] }
+fpe = "0.6"
+getrandom = "0.3"
+hex = "0.4"
+rust_decimal = { version = "1.36", default-features = false, features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+sha2 = "0.10"
+thiserror = "2"
+zeroize = "1.8"
+
+cloak-crypto = { path = "crates/cloak-crypto" }
+cloak-faker = { path = "crates/cloak-faker" }
+cloak-policy = { path = "crates/cloak-policy" }
+cloak-core = { path = "crates/cloak-core", default-features = false }
+cloak-server = { path = "crates/cloak-server" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Browser build: cargo build -p cloak-wasm --profile wasm --target wasm32-unknown-unknown
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
+panic = "abort"

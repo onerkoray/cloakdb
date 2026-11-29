@@ -1,0 +1,49 @@
+# Synthetic supply-chain example. Everything in source.sql is invented.
+# Patterns worth noticing:
+#   * Codes are scrambled bijectively in shared domains, so primary and
+#     foreign keys still match and stay unique.
+#   * unit_cost, list_price and order-line unit_price use one domain keyed by
+#     sku: every price of a product moves by the same factor, so margins and
+#     price ratios survive while the amounts do not.
+#   * Order and delivery dates shift together per order (key: po_no), so
+#     lead times are exact.
+version: 1
+tables:
+  public.suppliers:
+    supplier_code: { action: scramble, domain: supplier_code, only: digits }
+    company_name:  { action: fake, kind: company_name, domain: supplier_name }
+    city:          { action: keep }
+    segment:       { action: keep }
+    risk_score:    { action: round, step: '0.5' }
+    created_at:    { action: keep }
+  public.products:
+    sku:           { action: scramble, domain: sku, only: digits }
+    product_name:  { action: keep }
+    category:      { action: keep }
+    unit_cost:     { action: noise, domain: product_price, min_pct: -12, max_pct: 12, key: sku }
+    list_price:    { action: noise, domain: product_price, min_pct: -12, max_pct: 12, key: sku }
+  public.purchase_orders:
+    po_no:         { action: scramble, domain: po_no, only: digits }
+    supplier_code: { action: scramble, domain: supplier_code, only: digits }
+    order_date:    { action: date_shift, domain: po_dates, max_days: 20, key: po_no }
+    delivery_date: { action: date_shift, domain: po_dates, max_days: 20, key: po_no }
+    total_amount:  { action: noise, domain: po_amount, min_pct: -10, max_pct: 10, key: po_no }
+    notes:         { action: fake, kind: text, domain: notes }
+  public.purchase_order_lines:
+    po_no:         { action: scramble, domain: po_no, only: digits }
+    line_no:       { action: keep }
+    sku:           { action: scramble, domain: sku, only: digits }
+    quantity:      { action: keep }
+    unit_price:    { action: noise, domain: product_price, min_pct: -12, max_pct: 12, key: sku }
+  public.contracts:
+    contract_no:   { action: scramble, domain: contract_no, only: digits }
+    supplier_code: { action: scramble, domain: supplier_code, only: digits }
+    start_date:    { action: date_shift, domain: contract_dates, max_days: 30, key: contract_no }
+    end_date:      { action: date_shift, domain: contract_dates, max_days: 30, key: contract_no }
+    annual_value:  { action: round, step: '100000' }
+    terms:         { action: fake, kind: text, domain: notes }
+    loaded_at:     { action: default }
+risk:
+  k: 3
+  quasi_identifiers:
+    public.suppliers: [city, segment]

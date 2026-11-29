@@ -1,0 +1,127 @@
+name: Rust CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
+      - run: cargo +stable fmt --all -- --check
+      - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo +stable test --locked --workspace
+      - name: Studio engine (WebAssembly)
+        if: runner.os == 'Linux'
+        run: |
+          cargo +stable studio --locked
+          node --test ui/engine.test.mjs
+
+  postgres:
+    name: PostgreSQL ${{ matrix.pg }} end-to-end
+    needs: checks
+    strategy:
+      matrix:
+        pg: ["16", "17"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PG_MAJOR: ${{ matrix.pg }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: pg_dump | cloak | psql and cloak serve (50k orders)
+        run: docker compose -p cloakdb-ci-${{ matrix.pg }} -f examples/compose.yml run --rm --build e2e
+      - name: Clean up
+        if: always()
+        run: docker compose -p cloakdb-ci-${{ matrix.pg }} -f examples/compose.yml down --volumes
+
+  tls:
+    name: PostgreSQL TLS verification
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo +stable build --locked --release -p cloak-cli
+      - name: Private CA, verify-ca and verify-full against a TLS-only cluster
+        run: |
+          export PATH="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1):$PATH"
+          CLOAK=target/release/cloak examples/tls/check.sh
+
+  mysql:
+    name: ${{ matrix.db.name }} end-to-end
+    needs: checks
+    strategy:
+      matrix:
+        db:
+          - { name: "MySQL 8.4", image: "mysql:8.4", health: "mysqladmin ping -h 127.0.0.1 -psynthetic-demo-only" }
+          - { name: "MariaDB 11.4", image: "mariadb:11.4", health: "healthcheck.sh --connect --innodb_initialized" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: ${{ matrix.db.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: synthetic-demo-only
+          MARIADB_ROOT_PASSWORD: synthetic-demo-only
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "${{ matrix.db.health }}" --health-interval 3s --health-timeout 5s --health-retries 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo +stable build --locked --release -p cloak-cli
+      - name: Server job between two databases (20k orders)
+        env:
+          CLOAK: ${{ github.workspace }}/target/release/cloak
+          DB_HOST: 127.0.0.1
+          DB_PORT: "3306"
+          DB_USER: root
+          DB_PASSWORD: synthetic-demo-only
+        run: examples/tedarik/mysql/e2e.sh
+
+  sqlserver:
+    name: SQL Server 2022 end-to-end
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      db:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          # Developer edition, for testing only.
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: Synthetic-Demo-0nly
+        ports: ["1433:1433"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo +stable build --locked --release -p cloak-cli
+      - run: pip install python-tds==1.17.1
+      - name: Wait for the server
+        run: |
+          for i in $(seq 60); do python3 -c "import pytds; pytds.connect('127.0.0.1', 'master', 'sa', 'Synthetic-Demo-0nly')" 2>/dev/null && exit 0; sleep 2; done; exit 1
+      - name: Server job between two databases (20k orders)
+        env:
+          CLOAK: ${{ github.workspace }}/target/release/cloak
+          DB_PASSWORD: Synthetic-Demo-0nly
+        run: examples/tedarik/sqlserver/e2e.sh

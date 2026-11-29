@@ -1,0 +1,47 @@
+name: Studio on GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+      - name: Build the engine
+        run: cargo +stable studio --locked
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/pkg
+          cp ui/index.html ui/studio.css ui/studio.js ui/engine.js _site/
+          cp target/wasm32-unknown-unknown/wasm/cloak_wasm.wasm _site/pkg/
+          node --test ui/engine.test.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

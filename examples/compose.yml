@@ -1,0 +1,67 @@
+# Synthetic demos. Nothing here contains real data.
+#
+#   Web app:  docker compose -p cloakdb -f examples/compose.yml --profile app up --build
+#             then open http://localhost:7171 and sign in as one of the demo users
+#             below (yonetici, gelistirici, onaylayici; password demo-parola-<name>)
+#   E2E test: docker compose -p cloakdb -f examples/compose.yml run --rm --build e2e
+#   Clean up: docker compose -p cloakdb -f examples/compose.yml --profile app down --volumes
+#
+# PG_MAJOR=16 selects another server and client version.
+x-build: &build
+  context: ..
+  dockerfile: examples/Dockerfile
+  args:
+    PG_MAJOR: ${PG_MAJOR:-17}
+
+services:
+  postgres:
+    image: postgres:${PG_MAJOR:-17}-bookworm
+    environment:
+      POSTGRES_PASSWORD: synthetic-demo-only
+    volumes:
+      - ./tedarik/init-demo.sh:/docker-entrypoint-initdb.d/10-tedarik.sh:ro
+      - ./tedarik/source.sql:/seed/source.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U postgres -d tedarik_staging"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  app:
+    profiles: [app]
+    build: *build
+    # Demo users with known passwords, created once; never do this in production.
+    entrypoint:
+      - bash
+      - -c
+      - |
+        for u in yonetici:admin gelistirici:developer onaylayici:approver; do
+          CLOAK_PASSWORD="demo-parola-$${u%%:*}" cloak user add --data-dir /data --name "$${u%%:*}" --role "$${u##*:}" 2>/dev/null || true
+        done
+        exec cloak serve --data-dir /data --listen 0.0.0.0:7171
+    environment:
+      # Demo only: a service credential for API scripts (Authorization: Bearer ...).
+      CLOAK_SERVER_TOKEN: demo-token-only-for-local-testing
+    ports:
+      - "127.0.0.1:7171:7171"
+    volumes:
+      - cloak-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  e2e:
+    profiles: [e2e]
+    build: *build
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: synthetic-demo-only
+      PGDATABASE: postgres
+      ROWS: ${ROWS:-50000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  cloak-data:

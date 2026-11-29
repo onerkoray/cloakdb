@@ -1,0 +1,3 @@
+[alias]
+# Builds the browser engine used by ui/ (needs: rustup target add wasm32-unknown-unknown)
+studio = "build -p cloak-wasm --profile wasm --target wasm32-unknown-unknown"

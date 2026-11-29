@@ -1,0 +1,9 @@
+COPY public.suppliers (supplier_code, company_name) FROM stdin;
+SUP-001	Delta Endüstri A.Ş.
+SUP-002	Orion Mekanik Ltd. Şti.
+\.
+COPY public.purchase_orders (po_no, supplier_code, total_amount) FROM stdin;
+1	SUP-001	1250.00
+2	SUP-001	980.50
+3	SUP-002	15000.00
+\.
