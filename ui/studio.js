@@ -1,4 +1,5 @@
 import { loadEngine, entropy, copyBlocks } from "./engine.js";
+import { lang, setLang, t, num, RULES, issueText } from "./i18n.js";
 
 /* ---------- DOM helpers: values are always set as text, never as HTML ---------- */
 
@@ -47,42 +48,30 @@ function gcd(a, b) { return b ? gcd(b, a % b) : a; }
 const MARK = [{ R: 96, r: 25, d: 37, scale: 0.42 }];
 const SEAL = [{ R: 96, r: 25, d: 37, scale: 0.42 }, { R: 84, r: 33, d: 24, scale: 0.5 }];
 
+
 /* ---------- Rules vocabulary ---------- */
 
-const RULES = [
-  ["keep", "Keep as is", "keep"],
-  ["set_null", "Set to NULL", "erase"],
-  ["default", "Use column default", "erase"],
-  ["redact", "Redact", "erase"],
-  ["constant", "Constant value", "erase"],
-  ["token", "Keyed hash (64 hex)", "token"],
-  ["scramble", "Scramble code (bijective)", "fpe"],
-  ["digits", "Permute digits (FF1)", "fpe"],
-  ["noise", "Numeric noise", "numeric"],
-  ["round", "Round to step", "numeric"],
-  ["date_shift", "Shift date", "numeric"],
-  ["fake:company_name", "Fake company name", "fake"],
-  ["fake:text", "Filler text", "fake"],
-  ["categorical", "Pick from list", "fake"],
-];
-const familyOf = label => (RULES.find(([v]) => v === label)?.[2]) ?? "keep";
+const familyOf = key => key?.startsWith("plugin:") ? "plugin" : (RULES.find(([v]) => v === key)?.[1]) ?? "keep";
+const ruleLabel = key => key?.startsWith("plugin:") ? t("plugin", key.slice(7)) : RULES.find(([v]) => v === key)?.[2][lang] ?? key;
+const ruleNote = key => key?.startsWith("plugin:") ? t("plugin_note") : RULES.find(([v]) => v === key)?.[3][lang] ?? "";
 
-/** Editable options per rule: [name, kind, label]. */
+/** Editable options per rule: [name, kind, label key]. */
 const PARAMS = {
-  constant: [["value", "text", "value"]],
-  token: [["domain", "domain", "domain"]],
-  scramble: [["domain", "domain", "domain"], ["only", "only", "only"]],
-  digits: [["domain", "domain", "domain"], ["tail_digits", "int", "last"], ["on_invalid", "invalid", "if invalid"]],
-  noise: [["domain", "domain", "domain"], ["min_pct", "int", "min %"], ["max_pct", "int", "max %"], ["key", "column", "key"], ["on_invalid", "invalid", "if invalid"]],
-  round: [["step", "text", "step"], ["on_invalid", "invalid", "if invalid"]],
-  date_shift: [["domain", "domain", "domain"], ["max_days", "int", "± days"], ["key", "column", "key"], ["on_invalid", "invalid", "if invalid"]],
-  "fake:company_name": [["domain", "domain", "domain"]],
-  "fake:text": [["domain", "domain", "domain"]],
-  categorical: [["domain", "domain", "domain"], ["values", "list", "values"]],
+  constant: [["value", "text", "p_value"]],
+  token: [["domain", "domain", "p_domain"]],
+  scramble: [["domain", "domain", "p_domain"], ["only", "only", "p_only"]],
+  digits: [["domain", "domain", "p_domain"], ["tail_digits", "int", "p_tail"], ["on_invalid", "invalid", "p_invalid"]],
+  noise: [["domain", "domain", "p_domain"], ["min_pct", "int", "p_min"], ["max_pct", "int", "p_max"], ["decimals", "int", "p_decimals"], ["key", "column", "p_key"], ["on_invalid", "invalid", "p_invalid"]],
+  round: [["step", "text", "p_step"], ["on_invalid", "invalid", "p_invalid"]],
+  date_shift: [["domain", "domain", "p_domain"], ["max_days", "int", "p_days"], ["key", "column", "p_key"], ["on_invalid", "invalid", "p_invalid"]],
+  "fake:company_name": [["domain", "domain", "p_domain"]],
+  "fake:text": [["domain", "domain", "p_domain"]],
+  categorical: [["domain", "domain", "p_domain"], ["values", "list", "p_values"]],
 };
 
 function ruleKey(rule) {
   if (!rule) return "";
+  if (rule.action === "plugin") return `plugin:${rule.name}`;
   return rule.action === "fake" ? `fake:${rule.kind}` : rule.action;
 }
 
@@ -98,35 +87,33 @@ function ruleFromKey(key, previous, column) {
     case "round": return { action: "round", step: "1000" };
     case "date_shift": return { action: "date_shift", domain, max_days: 15 };
     case "categorical": return { action: "categorical", domain, values: ["A", "B", "C"] };
-    default: return { action: "fake", kind: key.split(":")[1], domain };
+    default:
+      // A plugin rule can only be kept as it was: its module is pinned by SHA-256 on the server.
+      if (key.startsWith("plugin:")) return previous;
+      return { action: "fake", kind: key.split(":")[1], domain };
   }
 }
 
-const ISSUES = {
-  uncovered_table: "This table has no rules. Add it to the policy or the run stops at its COPY block.",
-  uncovered_column: "This column has no rule. Every column needs one.",
-  stale_table: "The policy names a table that is not in the catalog.",
-  stale_column: "The policy names a column that is not in the catalog.",
-  generated_column_requires_default: "Generated or identity column: choose “Use column default”.",
-  null_on_required_column: "The column is NOT NULL, so it cannot be set to NULL.",
-  default_requires_column_default: "The column has no DEFAULT and is NOT NULL.",
-  token_requires_text_capacity_64: "A hash needs a text column with room for 64 characters.",
-  redact_requires_text_capacity_10: "Redaction needs a text column with room for [redacted].",
-  constant_exceeds_text_capacity: "The constant is longer than the column allows.",
-  numeric_rule_on_non_numeric_column: "A numeric rule on a column that is not numeric.",
-  date_rule_on_non_date_column: "A date shift on a column that is not a date or timestamp.",
-  digits_requires_text_column: "Digit permutation needs a text column.",
-  scramble_requires_text_column: "Scrambling needs a text column.",
-  fake_requires_text_column: "Fake values need a text column.",
-  fake_may_exceed_text_capacity: "The longest fake value would not fit this column's length.",
-  categorical_value_exceeds_text_capacity: "A list value is longer than the column allows.",
-  foreign_key_rule_mismatch: "Both sides of this foreign key need the same rule and domain, or joins break.",
-};
+const severity = s => t(`sev_${s}`) === `sev_${s}` ? s : t(`sev_${s}`);
+
+function findingText(f, k) {
+  const col = f.column ? `${f.table}.${f.column}` : f.table;
+  switch (f.code) {
+    case "linkage_key": return t("f_linkage", col, f.distinct_pct ?? "?");
+    case "below_k": {
+      const share = f.total ? ((100 * f.rows) / f.total).toFixed(1) : "?";
+      return t("f_below_k", num(f.rows), num(f.total), share, (f.quasi_identifiers ?? []).join(", "), k, num(f.unique));
+    }
+    case "saturated": return t("f_saturated");
+    default: return f.message;
+  }
+}
 
 /* ---------- State ---------- */
 
 const state = {
   engine: null,
+  version: "",
   catalog: null,       // catalog text
   catalogDoc: null,    // parsed catalog
   tables: {},          // { table: { column: rule } }
@@ -145,7 +132,9 @@ function call(request) {
   return state.engine.call(request);
 }
 
+let lastStatus = null;
 function setStatus(text, isError = false) {
+  lastStatus = { text, isError };
   const el = $("policy-status");
   el.textContent = text;
   el.classList.toggle("error", isError);
@@ -172,7 +161,7 @@ function commitRules() {
   if (!Object.keys(tables).length) {
     state.yaml = "";
     $("yaml").value = "";
-    setStatus("Choose a rule for at least one column.");
+    setStatus(t("choose_rule"));
     refresh();
     return;
   }
@@ -206,7 +195,7 @@ function adoptYaml(text) {
 function summaryText() {
   const tables = Object.keys(cleanTables()).length;
   const columns = Object.values(cleanTables()).reduce((n, cols) => n + Object.keys(cols).length, 0);
-  return `Valid policy: ${tables} ${tables === 1 ? "table" : "tables"}, ${columns} columns.`;
+  return t("valid_policy", tables, columns);
 }
 
 /* ---------- Rules editor ---------- */
@@ -223,15 +212,15 @@ function renderRules() {
   const root = $("rules");
   const tableNames = [...new Set([...Object.keys(state.catalogDoc?.tables ?? {}), ...Object.keys(state.tables)])].sort();
   if (!tableNames.length) {
-    root.replaceChildren(h("p", { class: "note" }, "Open a catalog to list every column, open an existing policy, or load the sample."));
+    root.replaceChildren(h("p", { class: "note" }, t("no_tables")));
     return;
   }
   const riskOn = !!state.risk;
-  const settings = h("div", { class: "risk-settings", title: "Risk is always measured in the preview. Saving the settings makes cloak stream use the same k and quasi-identifiers." },
+  const settings = h("div", { class: "risk-settings", title: t("risk_title") },
     h("label", {}, h("input", { type: "checkbox", checked: riskOn, onchange: e => {
       state.risk = e.target.checked ? { k: 5, quasi_identifiers: {} } : null;
       renderRules(); commitRules();
-    } }), " Save risk settings in the policy, k ="),
+    } }), t("risk_save")),
     h("input", { type: "number", min: 2, max: 1000, value: state.risk?.k ?? 5, disabled: !riskOn, "aria-label": "k", onchange: e => {
       state.risk.k = Math.max(2, Math.min(1000, Number(e.target.value) || 5)); commitRules();
     } }),
@@ -241,7 +230,7 @@ function renderRules() {
     const columns = [...new Set([...Object.keys(meta ?? {}), ...Object.keys(state.tables[table] ?? {})])];
     const covered = columns.filter(c => state.tables[table]?.[c]).length;
     return h("section", { class: "table-rules" },
-      h("h3", {}, h("span", { class: "data" }, table), h("small", {}, `${covered} of ${columns.length} columns`)),
+      h("h3", {}, h("span", { class: "data" }, table), h("small", {}, t("covered", covered, columns.length))),
       columns.map(column => columnRow(table, column, meta?.[column])),
     );
   });
@@ -259,16 +248,17 @@ function columnRow(table, column, meta) {
   };
   const metaText = [];
   if (meta) {
-    metaText.push(meta.text_capacity == null ? "non-text" : meta.text_capacity >= 2147483647 ? "text" : `text(${meta.text_capacity})`);
-    metaText.push(meta.nullable ? "nullable" : "not null");
-    if (meta.generated) metaText.push("generated");
+    metaText.push(meta.text_capacity == null ? t("non_text") : meta.text_capacity >= 2147483647 ? t("text") : `${t("text")}(${meta.text_capacity})`);
+    metaText.push(meta.nullable ? t("nullable") : t("not_null"));
+    if (meta.generated) metaText.push(t("generated"));
   }
   const fk = foreignKey(table, column);
-  if (fk) metaText.push(`references ${fk.references_table}.${fk.references_column}`);
+  if (fk) metaText.push(`→ ${fk.references_table}.${fk.references_column}`);
 
-  const select = h("select", { "aria-label": `Rule for ${table}.${column}`, onchange: e => update(e.target.value ? ruleFromKey(e.target.value, rule, column) : null) },
-    h("option", { value: "", selected: !key }, "No rule"),
-    RULES.map(([value, label]) => h("option", { value, selected: value === key }, label)));
+  const select = h("select", { "aria-label": t("rule_for", `${table}.${column}`), title: ruleNote(key), onchange: e => update(e.target.value ? ruleFromKey(e.target.value, rule, column) : null) },
+    h("option", { value: "", selected: !key }, t("no_rule")),
+    key.startsWith("plugin:") ? h("option", { value: key, selected: true }, ruleLabel(key)) : null,
+    RULES.map(([value, , label]) => h("option", { value, selected: value === key }, label[lang])));
 
   const controls = [select];
   const columns = Object.keys(catalogColumns(table) ?? state.tables[table] ?? {});
@@ -276,25 +266,26 @@ function columnRow(table, column, meta) {
     const value = rule?.[name];
     const set = v => { const next = { ...rule, [name]: v }; if (v === undefined || v === "") delete next[name]; update(next); };
     let input;
-    if (kind === "invalid") input = h("select", { onchange: e => set(e.target.value) }, ["reject", "set_null", "redact"].map(v => h("option", { value: v, selected: (value ?? "reject") === v }, v.replace("_", " "))));
-    else if (kind === "only") input = h("select", { onchange: e => set(e.target.value || undefined) }, h("option", { value: "" }, "all"), ["digits", "letters"].map(v => h("option", { value: v, selected: value === v }, v)));
-    else if (kind === "column") input = h("select", { onchange: e => set(e.target.value || undefined) }, h("option", { value: "" }, "itself"), columns.filter(c => c !== column).map(c => h("option", { value: c, selected: value === c }, c)));
+    if (kind === "invalid") input = h("select", { onchange: e => set(e.target.value) }, ["reject", "set_null", "redact"].map(v => h("option", { value: v, selected: (value ?? "reject") === v }, t(`inv_${v}`))));
+    else if (kind === "only") input = h("select", { onchange: e => set(e.target.value || undefined) }, h("option", { value: "", selected: !value }, t("only_all")), ["digits", "letters"].map(v => h("option", { value: v, selected: value === v }, t(`only_${v}`))));
+    else if (kind === "column") input = h("select", { onchange: e => set(e.target.value || undefined) }, h("option", { value: "" }, t("itself")), columns.filter(c => c !== column).map(c => h("option", { value: c, selected: value === c }, c)));
     else if (kind === "int") input = h("input", { type: "number", value: value ?? "", onchange: e => set(e.target.value === "" ? undefined : Number(e.target.value)) });
     else if (kind === "list") input = h("input", { type: "text", value: (value ?? []).join(", "), onchange: e => set(e.target.value.split(",").map(x => x.trim()).filter(Boolean)) });
     else input = h("input", { type: "text", value: value ?? "", spellcheck: false, onchange: e => set(e.target.value.trim()) });
-    controls.push(h("label", {}, label, input));
+    controls.push(h("label", {}, t(label), input));
   }
+  if (key.startsWith("plugin:")) controls.push(h("p", { class: "note" }, t("plugin_note")));
 
   let qi = null;
   if (state.risk && rule) {
     const list = state.risk.quasi_identifiers?.[table] ?? [];
-    qi = h("label", { class: "qi", title: "Count this column as a quasi-identifier in the risk analysis" },
+    qi = h("label", { class: "qi", title: t("qi_title") },
       h("input", { type: "checkbox", checked: list.includes(column), onchange: e => {
         const next = new Set(state.risk.quasi_identifiers?.[table] ?? []);
         e.target.checked ? next.add(column) : next.delete(column);
         state.risk.quasi_identifiers = { ...state.risk.quasi_identifiers, [table]: [...next] };
         commitRules();
-      } }), "quasi-id");
+      } }), t("qi"));
   }
 
   return h("div", { class: `column-rule${rule ? "" : " uncovered"}` },
@@ -316,6 +307,10 @@ function runAll() {
   $("download").disabled = !state.yaml;
   runPlan();
   runPreview();
+  renderResults();
+}
+
+function renderResults() {
   renderPreview();
   renderPlan();
   renderRisk();
@@ -348,34 +343,33 @@ function emptyState() {
   seal.setAttribute("aria-hidden", "true");
   rosette(seal, SEAL);
   return h("div", { class: "empty" }, seal,
-    h("h3", {}, "Mask a database before it reaches staging"),
-    h("p", {}, "Write column rules, see every masked value next to its source, and measure what could still identify a person. The CloakDB engine runs here in WebAssembly; nothing you open leaves this page."),
+    h("h3", {}, t("empty_title")),
+    h("p", {}, t("empty_body")),
     h("div", { class: "actions" },
-      h("button", { type: "button", class: "primary", onclick: loadSample }, "Load sample"),
-      h("span", { class: "note" }, "or open a catalog, policy or COPY/pg_dump file above")));
+      h("button", { type: "button", class: "primary", onclick: loadSample }, t("load_sample")),
+      h("span", { class: "note" }, t("empty_or"))));
 }
 
 function renderPreview() {
   const root = $("preview");
   if (!state.yaml && !state.input) { root.replaceChildren(emptyState()); return; }
-  if (!state.input) {
-    root.replaceChildren(h("p", { class: "note" }, "Open a COPY file or a plain pg_dump script to preview the masked output. Synthetic data is best; real data never leaves this page, but your screen is still a screen."));
-    return;
-  }
-  if (!state.yaml) { root.replaceChildren(h("p", { class: "note" }, "Add rules to see the masked output.")); return; }
+  if (!state.input) { root.replaceChildren(h("p", { class: "note" }, t("open_data_hint"))); return; }
+  if (!state.yaml) { root.replaceChildren(h("p", { class: "note" }, t("add_rules_preview"))); return; }
   const p = state.preview;
   const parts = [];
   if (!p.committed) {
-    parts.push(h("div", { class: "rejected", role: "alert" }, h("strong", {}, "The run stops here. "), p.error,
-      h("div", { class: "note" }, "CloakDB writes COMMIT only after the whole input validates, so a real load would roll back.")));
+    const usesPlugin = Object.values(state.tables).some(cols => Object.values(cols).some(r => r?.action === "plugin"));
+    if (usesPlugin) parts.push(h("p", { class: "note" }, t("plugin_note")));
+    parts.push(h("div", { class: "rejected", role: "alert" }, h("strong", {}, t("run_stops")), p.error,
+      h("div", { class: "note" }, t("rollback"))));
   } else {
     parts.push(h("div", { class: "run-summary" },
-      h("strong", {}, `${p.summary.rows.toLocaleString()} rows in ${p.summary.tables} tables masked`),
-      h("span", { class: "muted" }, `${state.inputName}${p.pgDump ? ", pg_dump script" : ", COPY stream"}`),
-      p.summary.passthrough_lines ? h("span", { class: "muted" }, `${p.summary.passthrough_lines} SQL lines passed through`) : null,
+      h("strong", {}, t("masked", num(p.summary.rows), p.summary.tables)),
+      h("span", { class: "muted" }, `${state.inputName}${p.pgDump ? t("pg_dump") : t("copy_stream")}`),
+      p.summary.passthrough_lines ? h("span", { class: "muted" }, t("passthrough", num(p.summary.passthrough_lines))) : null,
       h("label", { class: "toggle" }, h("input", { type: "checkbox", checked: state.showSource, onchange: e => {
         state.showSource = e.target.checked; root.classList.toggle("hide-source", !state.showSource);
-      } }), "Show source values")));
+      } }), t("show_source"))));
   }
   root.classList.toggle("hide-source", !state.showSource);
   const before = new Map(copyBlocks(state.input).map(b => [b.table, b]));
@@ -384,7 +378,7 @@ function renderPreview() {
     const rules = state.tables[block.table] ?? {};
     const headers = block.columns.map(c => {
       const key = ruleKey(rules[c]);
-      return h("th", { class: `f-${familyOf(key)}`, scope: "col" }, c, key && key !== "keep" ? h("span", { class: `chip f-${familyOf(key)}` }, key.replace(":", " ")) : null);
+      return h("th", { class: `f-${familyOf(key)}`, scope: "col" }, c, key && key !== "keep" ? h("span", { class: `chip f-${familyOf(key)}` }, ruleLabel(key)) : null);
     });
     const body = block.rows.map((row, r) => h("tr", {}, row.map((value, i) => {
       const was = source?.rows[r]?.[source.columns.indexOf(block.columns[i])];
@@ -395,9 +389,9 @@ function renderPreview() {
         changed ? h("span", { class: "was" }, was == null ? "NULL" : was) : null);
     })));
     parts.push(h("section", { class: "block" },
-      h("h3", {}, h("span", { class: "data" }, block.table), h("small", {}, `${block.total.toLocaleString()} rows`)),
+      h("h3", {}, h("span", { class: "data" }, block.table), h("small", {}, t("rows", num(block.total)))),
       h("div", { class: "grid-wrap" }, h("table", { class: "grid" }, h("thead", {}, h("tr", {}, headers)), h("tbody", {}, body))),
-      block.total > block.rows.length ? h("p", { class: "more" }, `Showing the first ${block.rows.length} of ${block.total.toLocaleString()} rows.`) : null));
+      block.total > block.rows.length ? h("p", { class: "more" }, t("showing", block.rows.length, num(block.total))) : null));
   }
   root.replaceChildren(...parts);
 }
@@ -407,21 +401,21 @@ function renderPlan() {
   const count = $("plan-count");
   count.textContent = ""; count.className = "count";
   if (!state.catalog) {
-    root.replaceChildren(h("p", { class: "note" }, "Open a catalog to check the policy against the real schema: coverage both ways, nullability, column lengths, generated columns and foreign keys. Export one without reading any rows:"),
+    root.replaceChildren(h("p", { class: "note" }, t("plan_hint")),
       h("pre", {}, h("code", {}, "psql -X -At -v cloak_schema=public -f postgres/catalog.sql > catalog.json")));
     return;
   }
-  if (!state.plan) { root.replaceChildren(h("p", { class: "note" }, "Add rules to check them against the catalog.")); return; }
+  if (!state.plan) { root.replaceChildren(h("p", { class: "note" }, t("plan_add_rules"))); return; }
   if (state.plan.error) { root.replaceChildren(h("p", { class: "error-text" }, state.plan.error)); return; }
   const issues = state.plan.report.issues;
   if (issues.length) { count.textContent = issues.length; count.classList.add("high"); }
   root.replaceChildren(
     h("p", { class: `verdict ${issues.length ? "bad" : "good"}` }, issues.length
-      ? `${issues.length} blocking ${issues.length === 1 ? "issue" : "issues"}; cloak stream --catalog would refuse to start`
-      : `Ready: ${state.plan.report.tables} tables and ${state.plan.report.columns} columns covered`),
+      ? t("blocking", issues.length)
+      : t("ready", state.plan.report.tables, state.plan.report.columns)),
     h("ul", { class: "issues" }, issues.map(issue => h("li", {},
       h("span", { class: "where" }, issue.column ? `${issue.table}.${issue.column}` : issue.table),
-      h("p", {}, ISSUES[issue.code] ?? issue.code)))));
+      h("p", {}, issueText(issue.code))))));
 }
 
 function renderRisk() {
@@ -430,7 +424,7 @@ function renderRisk() {
   count.textContent = ""; count.className = "count";
   const risk = state.preview?.risk;
   if (!risk) {
-    root.replaceChildren(h("p", { class: "note" }, "Risk is measured on the masked preview. Open data and add rules to see which kept columns can link staging rows back to people, and how many rows are rare enough to single someone out."));
+    root.replaceChildren(h("p", { class: "note" }, t("risk_hint")));
     return;
   }
   const serious = risk.findings.filter(f => f.severity !== "info");
@@ -439,59 +433,60 @@ function renderRisk() {
     count.classList.add(serious.some(f => f.severity === "high") ? "high" : "medium");
   }
   const parts = [h("p", { class: `verdict ${serious.length ? "bad" : "good"}` },
-    serious.length ? `${serious.length} ${serious.length === 1 ? "finding" : "findings"} at k = ${risk.k}` : `No findings at k = ${risk.k}`)];
+    serious.length ? t("findings", serious.length, risk.k) : t("no_findings", risk.k))];
   if (risk.findings.length) {
     parts.push(h("ul", { class: "issues" }, risk.findings.map(f => h("li", { class: f.severity },
-      h("span", { class: "where" }, f.column ? `${f.table}.${f.column}` : f.table), h("p", {}, f.message)))));
+      h("span", { class: "where" }, `${severity(f.severity)} · ${f.column ? `${f.table}.${f.column}` : f.table}`),
+      h("p", {}, findingText(f, risk.k))))));
   }
-  for (const t of risk.tables) {
+  for (const tb of risk.tables) {
     const figures = [];
-    if (t.k_min != null) {
-      figures.push(["smallest group", t.k_min, t.k_min < risk.k], ["rows below k", t.records_below_k.toLocaleString(), t.records_below_k > 0],
-        ["unique rows", t.unique_records.toLocaleString(), t.unique_records > 0], ["groups", t.classes.toLocaleString(), false]);
+    if (tb.k_min != null) {
+      figures.push([t("smallest_group"), tb.k_min, tb.k_min < risk.k], [t("below_k"), num(tb.records_below_k), tb.records_below_k > 0],
+        [t("unique_rows"), num(tb.unique_records), tb.unique_records > 0], [t("groups"), num(tb.classes), false]);
     }
-    figures.push(["rows", t.rows.toLocaleString(), false]);
+    figures.push([t("rows_label"), num(tb.rows), false]);
     parts.push(h("section", { class: "risk-table" },
-      h("h3", { class: "data" }, t.table),
+      h("h3", { class: "data" }, tb.table),
       h("dl", { class: "figures" }, figures.map(([label, value, bad]) => h("div", {}, h("dt", {}, label), h("dd", { class: bad ? "bad" : "" }, value)))),
-      h("p", { class: "note" }, t.quasi_identifiers.length
-        ? `Grouped by ${t.quasi_identifiers.join(", ")} (${t.quasi_identifier_source}).`
-        : "No quasi-identifiers in this table: mark kept columns as quasi-id in the rules to group by them."),
-      t.columns.length ? h("div", { class: "distinct" }, t.columns.flatMap(c => {
+      h("p", { class: "note" }, tb.quasi_identifiers.length
+        ? t("grouped_by", tb.quasi_identifiers.join(", "), tb.quasi_identifier_source)
+        : t("no_qi")),
+      tb.columns.length ? h("div", { class: "distinct" }, tb.columns.flatMap(c => {
         const share = c.non_null ? c.distinct / c.non_null : 0;
+        const pct = Math.round(share * 100);
         return [
           h("span", { class: "name" }, c.column),
-          h("div", { class: `bar-track${c.linkage_key ? " linkage" : ""}`, role: "img", "aria-label": `${Math.round(share * 100)}% distinct` },
+          h("div", { class: `bar-track${c.linkage_key ? " linkage" : ""}`, role: "img", "aria-label": t("distinct", pct) },
             h("div", { class: "bar-fill", style: { width: `${(share * 100).toFixed(1)}%` } })),
-          h("span", { class: "pct" }, `${Math.round(share * 100)}% distinct`),
+          h("span", { class: "pct" }, t("distinct", pct)),
         ];
       })) : null));
   }
-  parts.push(h("p", { class: "note" }, "Kept columns are shown by how distinct their values are. A kept column that is almost unique per row is a linkage key: whoever can read production can join on it. Values are hashed, never stored."));
+  parts.push(h("p", { class: "note" }, t("distinct_note")));
   root.replaceChildren(...parts);
 }
 
 /* ---------- Verify ---------- */
 
 const verifyFiles = { report: null, key: null };
-async function runVerify() {
+function runVerify() {
   const root = $("verify-result");
-  if (!verifyFiles.report) return;
+  if (!verifyFiles.report) { root.replaceChildren(); return; }
   try {
     const result = call({ op: "verify", report: verifyFiles.report, pubkey: verifyFiles.key ?? undefined });
     const p = result.payload ?? {};
+    const fp = p.run?.key_fingerprint ? t("fingerprint", p.run.key_fingerprint) : "";
     root.replaceChildren(
-      h("p", { class: "verdict good" }, result.trust === "trusted"
-        ? "Signature valid, signed by the key you supplied"
-        : "Signature valid against the key inside the report. Add the public key to check who signed it."),
+      h("p", { class: "verdict good" }, result.trust === "trusted" ? t("sig_trusted") : t("sig_embedded")),
       h("dl", { class: "facts" },
-        [["status", p.status], ["started", p.run?.started_at], ["finished", p.run?.finished_at], ["input", p.run?.input_format],
-         ["key", p.run?.key_mode + (p.run?.key_fingerprint ? ` (fingerprint ${p.run.key_fingerprint})` : "")],
-         ["rows", p.totals?.rows?.toLocaleString()], ["tables", p.totals?.tables],
-         ["policy sha256", p.policy?.sha256], ["catalog sha256", p.catalog?.sha256 ?? "none"],
-         ["output", p.output ? `${p.output.bytes.toLocaleString()} bytes, blake3 ${p.output.blake3}` : null],
-         ["risk findings", p.risk ? p.risk.findings.map(f => `${f.severity} ${f.code}`).join(", ") || "none" : "not measured"],
-        ].filter(([, v]) => v != null).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])));
+        [["v_status", p.status === "committed" ? t("committed") : p.status], ["v_started", p.run?.started_at], ["v_finished", p.run?.finished_at], ["v_input", p.run?.input_format],
+         ["v_key", (p.run?.key_mode === "ephemeral" ? t("ephemeral") : p.run?.key_mode) + fp],
+         ["v_rows", p.totals?.rows != null ? num(p.totals.rows) : null], ["v_tables", p.totals?.tables],
+         ["v_policy", p.policy?.sha256], ["v_catalog", p.catalog?.sha256 ?? t("none")],
+         ["v_output", p.output ? t("bytes", num(p.output.bytes), p.output.blake3) : null],
+         ["v_risk", p.risk ? p.risk.findings.map(f => `${severity(f.severity)} ${f.code}`).join(", ") || t("none") : t("not_measured")],
+        ].filter(([, v]) => v != null).flatMap(([k, v]) => [h("dt", {}, t(k)), h("dd", {}, v)])));
   } catch (error) {
     root.replaceChildren(h("p", { class: "verdict bad" }, error.message));
   }
@@ -511,7 +506,7 @@ function adoptCatalog(text) {
     state.catalogDoc = call({ op: "catalog", catalog: text });
     state.catalog = text;
   } catch (error) {
-    setStatus(`Catalog: ${error.message}`, true);
+    setStatus(t("catalog_error", error.message), true);
     return;
   }
   if (!state.yaml) adoptYaml(call({ op: "discover", catalog: text }).policy);
@@ -528,6 +523,38 @@ function loadSample() {
   $("yaml").value = sample.policy;
   adoptYaml(sample.policy);
 }
+
+/* ---------- Language ---------- */
+
+/** Static text in index.html: data-i18n names the string, data-i18n-attr an attribute to fill instead. */
+function applyStatic() {
+  for (const el of document.querySelectorAll("[data-i18n]")) {
+    const text = t(el.dataset.i18n);
+    if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+    else {
+      // Keep child elements (file inputs, counters); replace only the leading text node.
+      const node = [...el.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+      if (node) node.textContent = el.children.length ? `${text} ` : text;
+      else el.prepend(document.createTextNode(el.children.length ? `${text} ` : text));
+    }
+  }
+  for (const b of document.querySelectorAll("#lang button")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  if (state.version) $("engine-status").textContent = t("engine", state.version);
+}
+
+function switchLang(next) {
+  if (next === lang) return;
+  setLang(next);
+  applyStatic();
+  if (!state.engine) return;
+  renderRules();
+  if (lastStatus && !lastStatus.isError && state.yaml) setStatus(summaryText());
+  else if (lastStatus && !lastStatus.isError) setStatus(t("choose_rule"));
+  renderResults();
+  runVerify();
+}
+
+/* ---------- Wiring ---------- */
 
 function selectTab(tab) {
   const list = tab.closest("[role=tablist]");
@@ -549,6 +576,7 @@ function wire() {
       selectTab(next); next.focus();
     });
   }
+  for (const b of document.querySelectorAll("#lang button")) b.addEventListener("click", () => switchLang(b.dataset.lang));
   $("load-sample").addEventListener("click", loadSample);
   $("open-catalog").addEventListener("change", async e => { const f = await readFile(e.target); if (f) adoptCatalog(f.text); });
   $("open-policy").addEventListener("change", async e => {
@@ -571,14 +599,16 @@ function wire() {
 }
 
 async function main() {
+  document.documentElement.lang = lang;
   rosette($("mark"), MARK);
+  applyStatic();
   wire();
   try {
     state.engine = await loadEngine();
-    const { version } = call({ op: "version" });
-    $("engine-status").textContent = `Engine ${version}, WebAssembly`;
+    state.version = call({ op: "version" }).version;
+    $("engine-status").textContent = t("engine", state.version);
   } catch (error) {
-    $("engine-status").textContent = error.message;
+    $("engine-status").textContent = t("engine_failed", error.message);
     $("engine-status").classList.add("error");
     for (const b of document.querySelectorAll(".files button, .files input")) b.disabled = true;
     return;

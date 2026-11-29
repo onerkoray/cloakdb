@@ -13,43 +13,47 @@
 </head>
 <body>
   <header class="bar">
-    <a class="brand" href="./" aria-label="CloakDB Studio, reload">
+    <a class="brand" href="./" aria-label="CloakDB Studio">
       <svg class="rosette" id="mark" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
       <span class="brand-name">CloakDB <span>Studio</span></span>
     </a>
     <nav class="files" aria-label="Files">
-      <button type="button" id="load-sample">Load sample</button>
-      <label class="button">Open catalog<input type="file" id="open-catalog" accept=".json,application/json"></label>
-      <label class="button">Open policy<input type="file" id="open-policy" accept=".yaml,.yml,.json"></label>
-      <label class="button">Open data<input type="file" id="open-data" accept=".sql,.copy,.txt"></label>
-      <button type="button" id="download" class="primary" disabled>Download policy</button>
+      <button type="button" id="load-sample" data-i18n="load_sample">Load sample</button>
+      <label class="button" data-i18n="open_catalog">Open catalog<input type="file" id="open-catalog" accept=".json,application/json"></label>
+      <label class="button" data-i18n="open_policy">Open policy<input type="file" id="open-policy" accept=".yaml,.yml,.json"></label>
+      <label class="button" data-i18n="open_data">Open data<input type="file" id="open-data" accept=".sql,.copy,.txt"></label>
+      <button type="button" id="download" class="primary" disabled data-i18n="download_policy">Download policy</button>
+      <div class="lang" id="lang" role="group" aria-label="Language / Dil">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+      </div>
     </nav>
   </header>
 
   <main class="workspace">
     <section class="pane policy-pane" aria-labelledby="policy-title">
       <div class="pane-head">
-        <h2 id="policy-title">Policy</h2>
-        <div class="tabs" role="tablist" aria-label="Policy view">
-          <button type="button" role="tab" id="tab-rules" aria-controls="rules" aria-selected="true">Rules</button>
+        <h2 id="policy-title" data-i18n="policy">Policy</h2>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" id="tab-rules" aria-controls="rules" aria-selected="true" data-i18n="rules">Rules</button>
           <button type="button" role="tab" id="tab-yaml" aria-controls="yaml-panel" aria-selected="false">YAML</button>
         </div>
       </div>
       <div id="rules" role="tabpanel" aria-labelledby="tab-rules"></div>
       <div id="yaml-panel" role="tabpanel" aria-labelledby="tab-yaml" hidden>
-        <textarea id="yaml" wrap="off" spellcheck="false" autocomplete="off" aria-label="Policy YAML"></textarea>
+        <textarea id="yaml" wrap="off" spellcheck="false" autocomplete="off" aria-label="YAML"></textarea>
       </div>
       <p id="policy-status" class="status-line" role="status"></p>
     </section>
 
     <section class="pane results-pane" aria-labelledby="results-title">
       <div class="pane-head">
-        <h2 id="results-title" class="visually-hidden">Results</h2>
-        <div class="tabs" role="tablist" aria-label="Results">
-          <button type="button" role="tab" id="tab-preview" aria-controls="preview" aria-selected="true">Preview</button>
-          <button type="button" role="tab" id="tab-plan" aria-controls="plan" aria-selected="false">Plan <span class="count" id="plan-count"></span></button>
-          <button type="button" role="tab" id="tab-risk" aria-controls="risk" aria-selected="false">Risk <span class="count" id="risk-count"></span></button>
-          <button type="button" role="tab" id="tab-verify" aria-controls="verify" aria-selected="false">Verify report</button>
+        <h2 id="results-title" class="visually-hidden" data-i18n="results">Results</h2>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" id="tab-preview" aria-controls="preview" aria-selected="true" data-i18n="preview">Preview</button>
+          <button type="button" role="tab" id="tab-plan" aria-controls="plan" aria-selected="false" data-i18n="plan">Plan <span class="count" id="plan-count"></span></button>
+          <button type="button" role="tab" id="tab-risk" aria-controls="risk" aria-selected="false" data-i18n="risk">Risk <span class="count" id="risk-count"></span></button>
+          <button type="button" role="tab" id="tab-verify" aria-controls="verify" aria-selected="false" data-i18n="verify_report">Verify report</button>
         </div>
       </div>
       <div id="preview" role="tabpanel" aria-labelledby="tab-preview"></div>
@@ -57,10 +61,10 @@
       <div id="risk" role="tabpanel" aria-labelledby="tab-risk" hidden></div>
       <div id="verify" role="tabpanel" aria-labelledby="tab-verify" hidden>
         <div class="verify-form">
-          <p>Check a signed report written by <code>cloak stream --audit-out</code>. Add the signer's public key to confirm who produced it.</p>
+          <p data-i18n="verify_intro">Check a signed result from cloak stream --audit-out or the server's “Download signed result” button. Add the signer's public key to confirm who produced it.</p>
           <div class="actions">
-            <label class="button">Choose report<input type="file" id="verify-report" accept=".json"></label>
-            <label class="button">Choose public key<input type="file" id="verify-key" accept=".pub,.txt"></label>
+            <label class="button" data-i18n="choose_report">Choose report<input type="file" id="verify-report" accept=".json"></label>
+            <label class="button" data-i18n="choose_key">Choose public key<input type="file" id="verify-key" accept=".pub,.txt"></label>
           </div>
         </div>
         <div id="verify-result"></div>
@@ -69,8 +73,8 @@
   </main>
 
   <footer class="foot">
-    <span id="engine-status">Loading the engine</span>
-    <span>Runs in your browser. The engine has no network access; nothing you open leaves this page.</span>
+    <span id="engine-status" data-i18n="loading_engine">Loading the engine</span>
+    <span><span data-i18n="privacy">Runs in your browser. The engine has no network access; nothing you open leaves this page.</span> <a href="https://github.com/onerkoray/cloakdb">GitHub</a></span>
   </footer>
 </body>
 </html>
