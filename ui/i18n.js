@@ -83,20 +83,20 @@ const S = {
   choose_key: { en: "Choose public key", tr: "Açık anahtar seç" },
   loading_engine: { en: "Loading the engine", tr: "Motor yükleniyor" },
   privacy: {
-    en: "Runs in your browser. The engine has no network access; nothing you open leaves this page.",
-    tr: "Tarayıcınızda çalışır. Motorun ağ erişimi yoktur; açtığınız hiçbir şey bu sayfadan çıkmaz.",
+    en: "Designed to run in your browser: the engine has no network access and files you open are not uploaded.",
+    tr: "Tarayıcınızda çalışacak biçimde tasarlanmıştır: motorun ağ erişimi yoktur, açtığınız dosyalar yüklenmez.",
   },
-  privacy_link: { en: "Privacy", tr: "Gizlilik ve aydınlatma" },
+  privacy_link: { en: "Privacy and terms", tr: "Gizlilik ve sorumluluk reddi" },
   close: { en: "Close", tr: "Kapat" },
-  pn_title: { en: "Privacy notice", tr: "Gizlilik ve aydınlatma bildirimi" },
+  pn_title: { en: "Privacy notice and disclaimer", tr: "Gizlilik, aydınlatma ve sorumluluk reddi" },
   pn_who: {
     en: "CloakDB Studio is published by Koray Öner as part of the open-source CloakDB project. Contact: iletisim@korayoner.dev.",
     tr: "CloakDB Studio, açık kaynak CloakDB projesinin parçası olarak Koray Öner tarafından yayımlanır. İletişim: iletisim@korayoner.dev.",
   },
   pn_files_h: { en: "Files you open", tr: "Açtığınız dosyalar" },
   pn_files: {
-    en: "Catalogs, policies, data files and reports are read by your browser and processed in this page's memory by the WebAssembly engine. They are not uploaded, stored or sent anywhere: the engine has no network access and the page's security policy allows no connection to other sites. Closing or reloading the tab discards them. The publisher therefore processes no personal data through the Studio.",
-    tr: "Katalog, politika, veri dosyası ve raporlar tarayıcınız tarafından okunur ve bu sayfanın belleğinde WebAssembly motoruyla işlenir. Hiçbir yere yüklenmez, saklanmaz, gönderilmez: motorun ağ erişimi yoktur ve sayfanın güvenlik politikası başka sitelere bağlantıya izin vermez. Sekmeyi kapatmak ya da yenilemek hepsini siler. Bu nedenle yayımlayan taraf Studio aracılığıyla kişisel veri işlemez.",
+    en: "Catalogs, policies, data files and reports are read by your browser and processed in this page's memory by the WebAssembly engine. The Studio is designed so that they are not uploaded, stored or sent anywhere: the engine has no network access and the page's security policy is set to allow no connection to other sites. Closing or reloading the tab discards them. The publisher therefore processes no personal data through the Studio.",
+    tr: "Katalog, politika, veri dosyası ve raporlar tarayıcınız tarafından okunur ve bu sayfanın belleğinde WebAssembly motoruyla işlenir. Studio, bunların hiçbir yere yüklenmeyeceği, saklanmayacağı ve gönderilmeyeceği biçimde tasarlanmıştır: motorun ağ erişimi yoktur ve sayfanın güvenlik politikası başka sitelere bağlantıya izin vermeyecek şekilde ayarlanmıştır. Sekmeyi kapatmak ya da yenilemek hepsini siler. Bu nedenle yayımlayan taraf Studio aracılığıyla kişisel veri işlemez.",
   },
   pn_device_h: { en: "What is kept on your device", tr: "Cihazınızda tutulanlar" },
   pn_device: {
@@ -114,16 +114,21 @@ const S = {
     en: "The sample database and every masked value shown are invented. Generated company names are assembled from a dictionary of place names, sectors and company forms, so a generated name may coincide with a real business. Any such match is accidental and says nothing about that business.",
     tr: "Örnek veritabanı ve gösterilen tüm maskeli değerler uydurmadır. Üretilen şirket unvanları yer adı, sektör ve şirket türü sözlüklerinden birleştirilir; bu yüzden üretilen bir unvan gerçek bir işletmenin adıyla tesadüfen aynı olabilir. Böyle bir eşleşme tamamen rastlantısaldır ve o işletme hakkında hiçbir şey ifade etmez.",
   },
+  pn_terms_h: { en: "No warranty", tr: "Garanti yoktur" },
+  pn_terms: {
+    en: "The Studio and CloakDB are provided free of charge, as is and without warranties of any kind (Apache License 2.0, sections 7 and 8). No warranty is given that masked output is anonymous, that its use complies with any law, or that the Studio is available. To the fullest extent permitted by law, no liability is accepted for any loss arising from their use. This notice is not legal advice.",
+    tr: "Studio ve CloakDB ücretsiz olarak, olduğu gibi ve hiçbir garanti olmaksızın sunulur (Apache Lisansı 2.0, madde 7 ve 8). Maskeli çıktının anonim olduğuna, kullanımının herhangi bir mevzuata uygun olduğuna ya da Studio'nun erişilebilir olacağına dair güvence verilmez. Hukukun izin verdiği en geniş ölçüde, kullanımdan doğan hiçbir zarar için sorumluluk kabul edilmez. Bu bildirim hukuki görüş değildir.",
+  },
   pn_rights_h: { en: "Writing to us, your rights", tr: "Bize yazdığınızda ve haklarınız" },
   pn_rights: {
-    en: "If you email the address above, your message is processed to answer you. The full notice sets out the legal bases, recipients, retention and your rights under KVKK (art. 11) and the GDPR (arts. 15–22):",
+    en: "If you email the address above, your message is processed to read and answer it. The full text sets out the legal basis, recipients and your rights under KVKK (art. 11) and the GDPR (arts. 15–22):",
     tr: "Yukarıdaki adrese yazdığınızda mesajınız size yanıt vermek için işlenir. Hukuki sebepler, alıcılar, saklama süresi ve KVKK (m. 11) ile GDPR (m. 15–22) kapsamındaki haklarınız tam metinde yer alır:",
   },
-  pn_full: { en: "Privacy notice (KVKK and GDPR)", tr: "Gizlilik ve aydınlatma metni (KVKK ve GDPR)" },
+  pn_full: { en: "Privacy notice and disclaimer (KVKK and GDPR)", tr: "Gizlilik, aydınlatma ve sorumluluk reddi (KVKK ve GDPR)" },
   pn_own_h: { en: "If you open your own data", tr: "Kendi verinizi açarsanız" },
   pn_own: {
-    en: "You remain the data controller for it under KVKK and GDPR; the Studio does not transfer it to anyone. Prefer synthetic or already masked data: masked output can still be personal data, which is what the Risk tab measures.",
-    tr: "KVKK ve GDPR bakımından bu verinin sorumlusu siz olmaya devam edersiniz; Studio onu kimseye aktarmaz. Sentetik ya da önceden maskelenmiş veri kullanmanız önerilir: maskeli çıktı hâlâ kişisel veri niteliği taşıyabilir; Risk sekmesi bunu ölçer.",
+    en: "You do so on your own responsibility and remain the data controller for it under KVKK and the GDPR. Prefer synthetic data: masked output can still be personal data, and the Risk tab is an aid, not a determination of anonymity.",
+    tr: "Bu kendi sorumluluğunuzdadır ve KVKK ile GDPR bakımından o verinin sorumlusu siz olmaya devam edersiniz. Sentetik veri kullanmanız önerilir: maskeli çıktı hâlâ kişisel veri olabilir; Risk sekmesi bir yardımcıdır, anonimlik tespiti değildir.",
   },
   engine: { en: v => `Engine ${v}, WebAssembly`, tr: v => `Motor ${v}, WebAssembly` },
   engine_failed: {

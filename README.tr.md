@@ -215,10 +215,12 @@ Risk, çalıştırma sırasında maskelenmiş çıktı üzerinden ölçülür:
 
 Doğrudan tanımlayıcıları maskelemek KVKK anlamında anonimleştirme için tek başına yeterli değildir. Risk raporu kalan riski ölçer, ortadan kaldırmaz. Üretilen değerler geçerli formattadır ve başka bir yerdeki gerçek bir değerle tesadüfen aynı olabilir. Bu yüzden staging verisi dışarıya yayımlanmamalıdır.
 
+CloakDB olduğu gibi ve garantisiz sunulur (Apache-2.0, madde 7 ve 8; bkz. [PRIVACY.md](PRIVACY.md#gizlilik-aydınlatma-ve-sorumluluk-reddi)). Nasıl kullanıldığından ve hukuki değerlendirmeden kullanıcı sorumludur.
+
 ## Belgeler
 
 - [README.md](README.md): CLI, güvenlik modeli, performans ve yol haritası (İngilizce)
-- [PRIVACY.md](PRIVACY.md#gizlilik-ve-aydınlatma-metni): KVKK ve GDPR kapsamında gizlilik ve aydınlatma metni (Türkçe ve İngilizce)
+- [PRIVACY.md](PRIVACY.md#gizlilik-aydınlatma-ve-sorumluluk-reddi): gizlilik, aydınlatma ve sorumluluk reddi (garanti yok, kullanıcı sorumluluğu; KVKK ve GDPR), Türkçe ve İngilizce
 - [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md)
 
 ## Lisans
