@@ -1,5 +1,8 @@
 # CloakDB
 
+<!-- project-logo -->
+<img src="brand/logo.svg" alt="CloakDB logo" width="72">
+
 [![CI](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml/badge.svg)](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange)
