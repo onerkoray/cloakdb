@@ -1,0 +1,8 @@
+version: 1
+tables:
+  public.people:
+    id: {action: token, domain: demo_person}
+    region: {action: keep}
+risk:
+  quasi_identifiers:
+    public.people: [region]

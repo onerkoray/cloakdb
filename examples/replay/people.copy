@@ -1,0 +1,7 @@
+COPY public.people (id, region) FROM stdin;
+1	north
+2	north
+3	north
+4	north
+5	north
+\.

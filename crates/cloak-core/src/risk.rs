@@ -201,6 +201,13 @@ fn id_like(column: &str) -> bool {
             .any(|suffix| column.ends_with(suffix))
 }
 
+pub fn selects_quasi_identifier(explicit: Option<&[String]>, name: &str, rule: &Rule) -> bool {
+    match explicit {
+        Some(list) => list.iter().any(|column| column == name),
+        None => *rule == Rule::Keep && !id_like(name),
+    }
+}
+
 impl RiskAnalyzer {
     pub fn new(root: &RootKey, policy: &Policy) -> Self {
         Self::with_caps(root, policy, DEFAULT_COLUMN_CAP, DEFAULT_CLASS_CAP)
@@ -227,9 +234,8 @@ impl RiskAnalyzer {
         let qi: Vec<(usize, String)> = columns
             .iter()
             .enumerate()
-            .filter(|(_, (name, rule))| match explicit {
-                Some(list) => list.contains(name),
-                None => **rule == Rule::Keep && !id_like(name),
+            .filter(|(_, (name, rule))| {
+                selects_quasi_identifier(explicit.map(Vec::as_slice), name, rule)
             })
             .map(|(index, (name, _))| (index, (*name).clone()))
             .collect();

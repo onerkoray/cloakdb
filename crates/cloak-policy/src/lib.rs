@@ -8,7 +8,7 @@
 //! same factor, all dates of one contract the same shift).
 
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use thiserror::Error;
 
 mod catalog;
@@ -37,6 +37,12 @@ pub struct Policy {
     tables: BTreeMap<String, BTreeMap<String, Rule>>,
     #[serde(default)]
     risk: Option<RiskSettings>,
+}
+
+#[derive(Default)]
+pub struct EffectiveOrigins {
+    pub risk_k_explicit: bool,
+    pub on_invalid_explicit: BTreeSet<(String, String)>,
 }
 
 /// Optional re-identification analysis settings.
@@ -344,6 +350,44 @@ fn validate_rule(
 
 impl Policy {
     pub fn parse(bytes: &[u8]) -> Result<Self, Error> {
+        Self::parse_with(bytes, |_| ()).map(|(policy, ())| policy)
+    }
+
+    /// Resolve the same policy used by execution and record default provenance.
+    pub fn parse_effective(bytes: &[u8]) -> Result<(Self, EffectiveOrigins), Error> {
+        Self::parse_with(bytes, |yaml| {
+            let mut origins = EffectiveOrigins {
+                risk_k_explicit: yaml.get("risk").and_then(|risk| risk.get("k")).is_some(),
+                ..EffectiveOrigins::default()
+            };
+            if let Some(tables) = yaml
+                .get("tables")
+                .and_then(serde_yaml_ng::Value::as_mapping)
+            {
+                for (table, columns) in tables {
+                    let (Some(table), Some(columns)) = (table.as_str(), columns.as_mapping())
+                    else {
+                        continue;
+                    };
+                    for (column, rule) in columns {
+                        if let Some(column) = column.as_str()
+                            && rule.get("on_invalid").is_some()
+                        {
+                            origins
+                                .on_invalid_explicit
+                                .insert((table.into(), column.into()));
+                        }
+                    }
+                }
+            }
+            origins
+        })
+    }
+
+    fn parse_with<T>(
+        bytes: &[u8],
+        inspect: impl FnOnce(&serde_yaml_ng::Value) -> T,
+    ) -> Result<(Self, T), Error> {
         if bytes.len() > MAX_POLICY_BYTES {
             return Err(Error::TooLarge);
         }
@@ -359,6 +403,7 @@ impl Policy {
                 "risk: expected settings or remove the section".into(),
             ));
         }
+        let metadata = inspect(&yaml);
         let policy: Self =
             serde_yaml_ng::from_value(yaml).map_err(|error| Error::Syntax(error.to_string()))?;
         if policy.version != 1 || policy.tables.is_empty() {
@@ -403,7 +448,7 @@ impl Policy {
                 }
             }
         }
-        Ok(policy)
+        Ok((policy, metadata))
     }
 
     /// Risk settings, if the policy declares a `risk` section.

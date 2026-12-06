@@ -327,12 +327,16 @@ cloak serve                          # web app on 127.0.0.1:7171, data in ./cloa
 cloak user add --name ayse --role developer   # password from CLOAK_PASSWORD or stdin
 cloak discover --catalog catalog.json > cloak.yaml
 cloak plan     --policy cloak.yaml --catalog catalog.json
+cloak effective-policy --policy cloak.yaml > effective-policy.json
 pg_dump "$PROD" | cloak stream --format pg-dump --policy cloak.yaml \
                                --audit-out audit.json --signing-key company.key | psql "$STAGING"
 cloak verify   --report audit.json --pubkey company.pub
 ```
 
 `postgres/catalog.sql` exports row-free schema metadata for `plan` and `discover`.
+Use [the Config Replay example](examples/replay/README.md) to compare two
+CloakDB builds before an upgrade. Keep raw effective policy exports private
+when a policy contains sensitive constants.
 
 ## Security model
 

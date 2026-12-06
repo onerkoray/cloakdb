@@ -11,6 +11,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::SystemTime;
 
+mod effective;
+
 const IO_BUFFER: usize = 256 * 1024;
 const MAX_SMALL_FILE: usize = 64 * 1024;
 
@@ -143,6 +145,11 @@ enum PluginAction {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Export resolved policy behavior as a Config Replay JSON snapshot.
+    EffectivePolicy {
+        #[arg(long)]
+        policy: PathBuf,
+    },
     /// Validate a policy without reading any data.
     Check {
         #[arg(long)]
@@ -447,6 +454,14 @@ fn stream(args: StreamArgs) -> Result<(), String> {
 
 fn run(args: Args) -> Result<(), String> {
     match args.command {
+        Command::EffectivePolicy { policy } => {
+            let bytes = read_file(&policy, MAX_POLICY_BYTES, "policy")?;
+            let snapshot = effective::snapshot(&bytes)?;
+            let mut output = io::stdout().lock();
+            serde_json::to_writer_pretty(&mut output, &snapshot)
+                .map_err(|_| "cannot write effective policy")?;
+            writeln!(output).map_err(|_| "cannot write effective policy")?;
+        }
         Command::Check { policy } => {
             let (policy, _) = load_policy(&policy)?;
             eprintln!("Policy valid ({} tables)", policy.tables().len());
