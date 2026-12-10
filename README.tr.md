@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml/badge.svg)](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange)
+![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B-orange)
 ![PostgreSQL · MySQL · MariaDB · SQL Server](https://img.shields.io/badge/db-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB%20%7C%20SQL%20Server-336791)
 
 **PostgreSQL, MySQL, MariaDB ve SQL Server için açık kaynak test verisi platformu.** Üretim veritabanını

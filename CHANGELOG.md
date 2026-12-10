@@ -2,8 +2,30 @@
 
 ## Unreleased
 
+### Security
+
+- Dependencies updated past every open RustSec advisory (`cargo audit`):
+  tiberius 0.13 (SQL Server; drops rustls 0.21 and rustls-webpki 0.101,
+  RUSTSEC-2026-0346, -0349, -0098, -0099, -0104, -0382), rusqlite 0.43
+  (bundled SQLite, RUSTSEC-2026-0459), ed25519-dalek 3 (curve25519-dalek 5,
+  RUSTSEC-2026-0620), serde_json 1.0.157 (RUSTSEC-2026-0649, -0650,
+  -0659), ctutils 0.4.9 (RUSTSEC-2026-0385). Signatures and FF1 output are
+  unchanged; every test and the NIST FF1 vector pass.
+
+### Added
+
+- `CITATION.cff`, `CONTRIBUTING.md`, issue and pull-request templates,
+  Dependabot for Cargo and Actions.
+- Release packages: a `v*` tag builds `cloak` for Linux x86-64, macOS
+  (arm64, x86-64) and Windows, checks the tag against the crate version,
+  runs the arm64 build on Apple Silicon and attaches archives with SHA-256
+  sums to the release (`binaries.yml`).
+- `software.yml` archives each release on Zenodo once the repository has a
+  `ZENODO_TOKEN` secret.
+
 ### Changed
 
+- Minimum Rust version 1.89 (rusqlite 0.43 needs it).
 - The page follows the korayoner.dev site kit (scripts/kit/): one head with canonical address, theme colours, a favicon set (SVG, ICO, 96 px PNG, touch icon) and a social card (og.png); the family logo tile; a footer with the licence, the source and the other projects. CI checks that the page still matches the kit.
 
 ## 0.7.0 — 2026-11-29
