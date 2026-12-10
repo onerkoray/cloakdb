@@ -456,7 +456,7 @@ checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 
 [[package]]
 name = "cloak-cli"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "blake3",
  "clap",
@@ -471,7 +471,7 @@ dependencies = [
 
 [[package]]
 name = "cloak-core"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "blake3",
  "cloak-crypto",
@@ -488,7 +488,7 @@ dependencies = [
 
 [[package]]
 name = "cloak-crypto"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "aes",
  "blake3",
@@ -505,7 +505,7 @@ dependencies = [
 
 [[package]]
 name = "cloak-faker"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "blake3",
  "cloak-crypto",
@@ -514,7 +514,7 @@ dependencies = [
 
 [[package]]
 name = "cloak-policy"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "cloak-faker",
  "serde",
@@ -524,7 +524,7 @@ dependencies = [
 
 [[package]]
 name = "cloak-server"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -555,7 +555,7 @@ dependencies = [
 
 [[package]]
 name = "cloak-wasm"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "cloak-core",
  "cloak-crypto",
