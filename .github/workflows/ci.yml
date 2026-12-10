@@ -125,3 +125,15 @@ jobs:
           CLOAK: ${{ github.workspace }}/target/release/cloak
           DB_PASSWORD: Synthetic-Demo-0nly
         run: examples/tedarik/sqlserver/e2e.sh
+
+  site-kit:
+    name: Site kit is current
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # Head, logo, footer, favicon and kit.css come from the korayoner.dev
+      # site kit (scripts/kit/); this fails if the page no longer matches it.
+      - run: node scripts/kit/kit.mjs check ui

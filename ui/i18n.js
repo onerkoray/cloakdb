@@ -66,6 +66,8 @@ const S = {
   tagline: { en: "masking policies for test data", tr: "test verisi için maskeleme politikaları" },
   theme: { en: "Theme", tr: "Tema" },
   built_by: { en: "Built by", tr: "Geliştiren:" },
+  source: { en: "Source", tr: "Kaynak kod" },
+  more_projects: { en: "More projects", tr: "Diğer projeler" },
   load_sample: { en: "Load sample", tr: "Örneği yükle" },
   open_catalog: { en: "Open catalog", tr: "Katalog aç" },
   open_policy: { en: "Open policy", tr: "Politika aç" },
