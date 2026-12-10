@@ -1,0 +1,17 @@
+{
+  "id": "cloakdb",
+  "title": "CloakDB Studio · masking policies for test data",
+  "description": "Author CloakDB masking policies, preview the result and measure re-identification risk, entirely in your browser.",
+  "tagline": "masking policies for test data",
+  "note": "<span id=\"engine-status\" data-i18n=\"loading_engine\">Loading the engine</span> · <span data-i18n=\"privacy\">Designed to run in your browser: the engine has no network access and files you open are not uploaded.</span> <button type=\"button\" class=\"link\" id=\"privacy-open\" data-i18n=\"privacy_link\">Privacy and terms</button>",
+  "repo": "onerkoray/cloakdb",
+  "licence": "Apache-2.0",
+  "i18n": {
+    "tagline": "tagline",
+    "built_by": "built_by",
+    "source": "source",
+    "projects": "more_projects"
+  },
+  "csp": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'",
+  "name": "CloakDB"
+}
