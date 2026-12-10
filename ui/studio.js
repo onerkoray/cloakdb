@@ -21,33 +21,6 @@ function h(tag, attrs = {}, ...children) {
   return el;
 }
 const $ = id => document.getElementById(id);
-const svgNS = "http://www.w3.org/2000/svg";
-
-/* ---------- Guilloché rosette (hypotrochoid), the one decorative element ---------- */
-
-function rosette(svg, layers) {
-  svg.replaceChildren();
-  for (const { R, r, d, scale } of layers) {
-    const points = [];
-    const turns = r / gcd(R, r);
-    const steps = 1400;
-    for (let i = 0; i <= steps; i++) {
-      const t = (i / steps) * 2 * Math.PI * turns;
-      const x = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
-      const y = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
-      points.push(`${(x * scale).toFixed(2)},${(y * scale).toFixed(2)}`);
-    }
-    const path = document.createElementNS(svgNS, "path");
-    path.setAttribute("d", `M${points.join("L")}`);
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke-width", "0.35");
-    svg.append(path);
-  }
-}
-function gcd(a, b) { return b ? gcd(b, a % b) : a; }
-const MARK = [{ R: 96, r: 25, d: 37, scale: 0.42 }];
-const SEAL = [{ R: 96, r: 25, d: 37, scale: 0.42 }, { R: 84, r: 33, d: 24, scale: 0.5 }];
-
 
 /* ---------- Rules vocabulary ---------- */
 
@@ -337,12 +310,7 @@ function runPreview() {
 }
 
 function emptyState() {
-  const seal = document.createElementNS(svgNS, "svg");
-  seal.setAttribute("viewBox", "-50 -50 100 100");
-  seal.setAttribute("class", "rosette");
-  seal.setAttribute("aria-hidden", "true");
-  rosette(seal, SEAL);
-  return h("div", { class: "empty" }, seal,
+  return h("div", { class: "empty" },
     h("h3", {}, t("empty_title")),
     h("p", {}, t("empty_body")),
     h("div", { class: "actions" },
@@ -577,6 +545,11 @@ function wire() {
     });
   }
   for (const b of document.querySelectorAll("#lang button")) b.addEventListener("click", () => switchLang(b.dataset.lang));
+  $("theme").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("cloakdb-studio-theme", next); } catch { /* not remembered, still applied */ }
+  });
   $("privacy-open").addEventListener("click", () => $("privacy-notice").showModal());
   $("load-sample").addEventListener("click", loadSample);
   $("open-catalog").addEventListener("change", async e => { const f = await readFile(e.target); if (f) adoptCatalog(f.text); });
@@ -601,7 +574,6 @@ function wire() {
 
 async function main() {
   document.documentElement.lang = lang;
-  rosette($("mark"), MARK);
   applyStatic();
   wire();
   try {

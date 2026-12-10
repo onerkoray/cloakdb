@@ -26,7 +26,8 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir -p _site/pkg
-          cp ui/index.html ui/studio.css ui/studio.js ui/i18n.js ui/engine.js _site/
+          cp ui/index.html ui/studio.css ui/studio.js ui/i18n.js ui/engine.js ui/theme.js _site/
+          cp -r ui/fonts _site/fonts
           cp target/wasm32-unknown-unknown/wasm/cloak_wasm.wasm _site/pkg/
           node --test ui/engine.test.mjs
       - uses: actions/upload-pages-artifact@v3

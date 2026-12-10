@@ -63,6 +63,9 @@ export const RULES = [
 
 const S = {
   // Header, panes and tabs (applied to elements with data-i18n).
+  tagline: { en: "masking policies for test data", tr: "test verisi için maskeleme politikaları" },
+  theme: { en: "Theme", tr: "Tema" },
+  built_by: { en: "Built by", tr: "Geliştiren:" },
   load_sample: { en: "Load sample", tr: "Örneği yükle" },
   open_catalog: { en: "Open catalog", tr: "Katalog aç" },
   open_policy: { en: "Open policy", tr: "Politika aç" },
