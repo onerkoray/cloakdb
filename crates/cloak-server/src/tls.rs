@@ -266,6 +266,9 @@ pub fn client_config(parsed: &Parsed, ca_pem: Option<&str>) -> Result<ClientConf
             }
         }
     }
+    // ring keeps the build free of a C toolchain beyond SQLite's; rustls
+    // deprecates it only because it lacks post-quantum key exchange.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let webpki = WebPkiServerVerifier::builder_with_provider(Arc::new(store), provider.clone())
         .build()

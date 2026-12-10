@@ -1,0 +1,57 @@
+name: Archive a software release on Zenodo
+
+# A published `v*` release becomes a new version of the project's Zenodo
+# software record: the source tree at the tag, as a zip, with the DOI
+# Zenodo assigns. Skipped until the repository has a ZENODO_TOKEN secret.
+# Zenodo's GitHub integration should stay off for this repository, or each
+# release would be archived twice.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v0.2.0"
+        required: true
+      publish:
+        description: "Publish the Zenodo version (false: leave it as a draft)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    if: startsWith(github.event.release.tag_name || inputs.tag, 'v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      HAS_TOKEN: ${{ secrets.ZENODO_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Source archive and notes
+        run: |
+          name="${GITHUB_REPOSITORY#*/}"
+          git archive --format=zip --prefix="$name-$TAG/" -o "$name-$TAG.zip" "$TAG"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.body // ""' > notes.md
+          [ -s notes.md ] || echo "Source code of $name $TAG." > notes.md
+          echo "name=$name" >> "$GITHUB_ENV"
+          echo "title=$(python3 -c "import re,sys;print(re.search(r'^title: \"(.*)\"$', open('CITATION.cff').read(), re.M).group(1))")" >> "$GITHUB_ENV"
+      - name: Deposit
+        if: env.HAS_TOKEN == 'true'
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          ZENODO_PUBLISH: ${{ vars.ZENODO_PUBLISH }}
+          PUBLISH_INPUT: ${{ inputs.publish }}
+        run: |
+          publish=""
+          if [ "$PUBLISH_INPUT" = "true" ] || { [ "${{ github.event_name }}" = release ] && [ "$ZENODO_PUBLISH" = "true" ]; }; then publish="--publish"; fi
+          scripts/zenodo_deposit.py --upload-type software --title "$title" --version "$TAG" \
+            --description-file notes.md --license apache-2.0 \
+            --related "https://github.com/$GITHUB_REPOSITORY/tree/$TAG" --file "$name-$TAG.zip" $publish

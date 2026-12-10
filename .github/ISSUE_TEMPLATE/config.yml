@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability or a leaked value privately
+    url: https://github.com/onerkoray/cloakdb/security/advisories/new
+    about: Anything where source data reaches an output it should not; see SECURITY.md.
+  - name: Try the policy engine in your browser
+    url: https://cloakdb.korayoner.dev/
+    about: The Studio runs the same engine with nothing leaving the page.

@@ -5,7 +5,7 @@
 
 [![CI](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml/badge.svg)](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange)
+![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B-orange)
 ![PostgreSQL · MySQL · MariaDB · SQL Server](https://img.shields.io/badge/db-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB%20%7C%20SQL%20Server-336791)
 
 **Open-source test data platform for PostgreSQL, MySQL, MariaDB and SQL Server.**
@@ -411,6 +411,8 @@ examples/plugins      example WebAssembly plugin
 - [SECURITY.md](SECURITY.md): threat model and how to report a vulnerability
 - [PRIVACY.md](PRIVACY.md): privacy notice and disclaimer (no warranty, user responsibility; KVKK and GDPR), in English and Turkish
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version
+- [CONTRIBUTING.md](CONTRIBUTING.md): building, testing, and what a change needs
+- [CITATION.cff](CITATION.cff): how to cite CloakDB
 - [schemas/cloak-policy.schema.json](schemas/cloak-policy.schema.json): JSON Schema for policy files, for editor completion
 
 ## License
