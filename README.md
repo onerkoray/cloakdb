@@ -29,7 +29,9 @@ foreign keys still join, formats stay valid, margins and lead times survive.
 
 > Türkçe: [README.tr.md](README.tr.md)
 
-<p align="center"><img src="docs/img/run.png" alt="A finished run: rows per table, the subset condition that followed the foreign keys, re-identification findings and the signed result" width="900"></p>
+The server screenshots use synthetic demo data.
+
+<p align="center"><img src="docs/img/run.png" alt="Example run with table counts, a subset filter, risk checks and a signed result" width="900"></p>
 
 | Jobs | Column rules | Transformers |
 |---|---|---|
@@ -43,9 +45,9 @@ CloakDB follows the model of [Neosync](https://github.com/nucleuscloud/neosync)
 keys), whose repository was archived in August 2025, and adapts it for
 commercial and operational data: exact decimal arithmetic for amounts,
 entity-keyed transformations that preserve margins and lead times, and
-bijective code scrambling so primary keys stay unique. The web app is in
-Turkish; the CLI, the engine and this documentation are in English, and the
-Studio speaks both.
+bijective code scrambling so primary keys stay unique. The self-hosted server and Studio both support English and Turkish.
+Use EN/TR and the theme switch in the header. Preferences stay in your browser.
+The server embeds its fonts and interface assets in the binary.
 
 **Status:** pre-1.0. 74 Rust tests (including the NIST FF1 vector), engine
 tests in Node, an end-to-end test that runs a real `pg_dump` of 160 k rows
@@ -374,7 +376,7 @@ failure anywhere leaves nothing behind.
 ## Roadmap
 
 1. **Done:** server, connections, jobs, runs, subsetting along foreign keys,
-   commercial transformers, risk gate, signed results, Turkish UI.
+   commercial transformers, risk gate, signed results, English and Turkish UI.
 2. **Done:** verified TLS to PostgreSQL, destination schema checks,
    schema-change detection between runs, cron schedules, masking report.
 3. **Done:** users and roles, four-eyes change approval, MySQL, MariaDB and SQL Server.
@@ -397,7 +399,7 @@ crates/cloak-server   cloak serve: REST API, auth, approval, SQLite store,
                       job runner, scheduler, reports
 crates/cloak-cli      the cloak binary
 crates/cloak-wasm     the engine for the browser playground
-web/                  web app (Turkish), compiled into the binary
+web/                  web app (English and Turkish), compiled into the binary
 ui/                   browser Studio (English and Turkish), on GitHub Pages
 docs/img/             screenshots
 examples/tedarik      synthetic supply-chain database, policy, e2e tests
