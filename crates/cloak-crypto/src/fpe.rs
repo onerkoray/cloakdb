@@ -44,7 +44,7 @@ pub enum FpeFormat {
 /// crate, which still handles longer inputs.
 mod fast {
     use aes::Aes256;
-    use aes::cipher::{BlockEncrypt, KeyInit, generic_array::GenericArray};
+    use aes::cipher::{BlockCipherEncrypt, KeyInit};
 
     pub struct Ff1 {
         aes: Aes256,
@@ -75,7 +75,7 @@ mod fast {
     impl Ff1 {
         pub fn new(key: &[u8; 32]) -> Self {
             Ff1 {
-                aes: Aes256::new(GenericArray::from_slice(key)),
+                aes: Aes256::new(key.into()),
             }
         }
 
@@ -92,7 +92,7 @@ mod fast {
                 for (a, b) in y.iter_mut().zip(block) {
                     *a ^= b;
                 }
-                let mut g = GenericArray::clone_from_slice(&y);
+                let mut g = y.into();
                 self.aes.encrypt_block(&mut g);
                 y.copy_from_slice(&g);
             }
@@ -314,6 +314,24 @@ mod tests {
 
     fn transformer(format: FpeFormat) -> FpeTransformer {
         FpeTransformer::new(&RootKey::from_bytes_for_testing([42; 32]), "test", format)
+    }
+
+    #[test]
+    fn preserves_legacy_masks() {
+        // 0.8.0 outputs for the fast path and the long-input fallback.
+        let fpe = transformer(FpeFormat::Scramble {
+            digits: true,
+            letters: true,
+        });
+        for (input, expected) in [
+            ("Fixture-12345678", "Yvidfvc-96312457"),
+            (
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-1234567890",
+                "ANMVUEMXLAYVJYLREUGORLAOBCzxccucsemwmwpzjzcacocayett-6671576491",
+            ),
+        ] {
+            assert_eq!(fpe.apply(input.as_bytes()).unwrap(), expected.as_bytes());
+        }
     }
 
     #[test]

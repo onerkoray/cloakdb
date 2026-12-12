@@ -5,8 +5,8 @@
 //! as `nonce || ciphertext`. Losing the master key makes stored connections
 //! unreadable, which is the point: a copied `cloak.db` alone reveals nothing.
 
+use aes_gcm::Aes256Gcm;
 use aes_gcm::aead::{Aead, KeyInit};
-use aes_gcm::{Aes256Gcm, Nonce};
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -51,19 +51,18 @@ impl Vault {
         let mut out = nonce.to_vec();
         out.extend(
             self.cipher
-                .encrypt(Nonce::from_slice(&nonce), plaintext)
+                .encrypt((&nonce).into(), plaintext)
                 .expect("AES-GCM encryption does not fail"),
         );
         out
     }
 
     pub fn open(&self, sealed: &[u8]) -> Result<Zeroizing<Vec<u8>>, String> {
-        if sealed.len() < 12 {
-            return Err("sealed value is truncated".into());
-        }
-        let (nonce, ciphertext) = sealed.split_at(12);
+        let (nonce, ciphertext) = sealed
+            .split_first_chunk::<12>()
+            .ok_or_else(|| "sealed value is truncated".to_owned())?;
         self.cipher
-            .decrypt(Nonce::from_slice(nonce), ciphertext)
+            .decrypt(nonce.into(), ciphertext)
             .map(Zeroizing::new)
             .map_err(|_| "stored secret does not match the master key".into())
     }
@@ -72,6 +71,31 @@ impl Vault {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Synthetic fixtures sealed by 0.8.0 (985bcbd), before aes-gcm 0.11.
+    #[test]
+    fn opens_legacy_endpoint_and_signing_key() {
+        let vault = Vault {
+            cipher: Aes256Gcm::new_from_slice(&[17; 32]).unwrap(),
+        };
+        let mut sealed = hex::decode("ce1594258083bccd08b5868e3c17d8cd36f37b3aaebfe0bc5f5b25aaae99f0c5c500b683cd24a927a6411bda5b0444dc314f175b3d421d9cd9ad68e7b804ca7386ffe0dfe204943a12882455554786a20bae7247633ceab3989551").unwrap();
+        let endpoint = crate::tls::Endpoint::from_stored(&vault.open(&sealed).unwrap()).unwrap();
+        assert_eq!(endpoint.url, "postgres://fixture.invalid/demo");
+        assert_eq!(endpoint.ca_pem.as_deref(), Some("fixture-ca"));
+
+        let key = hex::decode("0855e5b978a3479e8f6d14e83f51e4d9ce6b6fb642d2772db04c818904de3b3f42b7efc135ff087b8f7e06dd49876a0146cf8c96a5afd1a3d9d7f25ed710d263edb5de059b4a64af71a79278bbc8653189e292c29f1ce769c43bfdfe").unwrap();
+        assert_eq!(
+            vault.open(&key).unwrap().as_slice(),
+            "ab".repeat(32).as_bytes()
+        );
+        let wrong = Vault {
+            cipher: Aes256Gcm::new_from_slice(&[18; 32]).unwrap(),
+        };
+        assert!(wrong.open(&sealed).is_err());
+        assert!(vault.open(&sealed[..11]).is_err());
+        sealed[12] ^= 1;
+        assert!(vault.open(&sealed).is_err());
+    }
 
     #[test]
     fn seal_open_and_tamper() {

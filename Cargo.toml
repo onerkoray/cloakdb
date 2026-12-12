@@ -19,18 +19,18 @@ license = "Apache-2.0"
 repository = "https://github.com/onerkoray/cloakdb"
 
 [workspace.dependencies]
-aes = { version = "0.8", features = ["zeroize"] }
+aes = { version = "0.9", features = ["zeroize"] }
 blake3 = { version = "1.8", features = ["zeroize"] }
 clap = { version = "4.5", features = ["derive"] }
 ed25519-dalek = { version = "3", features = ["zeroize"] }
-fpe = "0.6"
-getrandom = "0.3"
+fpe = "0.7"
+getrandom = "0.4"
 hex = "0.4"
 rust_decimal = { version = "1.36", default-features = false, features = ["std"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml_ng = "0.10"
-sha2 = "0.10"
+sha2 = "0.11"
 thiserror = "2"
 zeroize = "1.8"
 
