@@ -4,6 +4,7 @@
 <img src="brand/logo.svg" alt="CloakDB logo" width="72">
 
 [![CI](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml/badge.svg)](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml)
+[![cloakdb on crates.io](https://img.shields.io/crates/v/cloakdb)](https://crates.io/crates/cloakdb)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B-orange)
 ![PostgreSQL · MySQL · MariaDB · SQL Server](https://img.shields.io/badge/db-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB%20%7C%20SQL%20Server-336791)
@@ -55,6 +56,15 @@ and server jobs (subset, destination checks, schema drift, schedules, report,
 roles, approval, generation, preview) against PostgreSQL 16 and 17, the same
 job tests against MySQL 8.0, MariaDB 10.11 and SQL Server 2022, and a TLS test
 against a private CA.
+
+## Install the CLI
+
+With Rust 1.89 or newer, install the CLI and its built-in web server from [crates.io](https://crates.io/crates/cloakdb).
+
+```sh
+cargo install --locked cloakdb --version 0.8.1
+cloak --version
+```
 
 ## Try it
 

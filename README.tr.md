@@ -1,6 +1,7 @@
 # CloakDB
 
 [![CI](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml/badge.svg)](https://github.com/onerkoray/cloakdb/actions/workflows/ci.yml)
+[![cloakdb on crates.io](https://img.shields.io/crates/v/cloakdb)](https://crates.io/crates/cloakdb)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B-orange)
 ![PostgreSQL · MySQL · MariaDB · SQL Server](https://img.shields.io/badge/db-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB%20%7C%20SQL%20Server-336791)
@@ -34,6 +35,15 @@ Sunucu ekran görüntülerinde örnek veriler kullanıldı.
 
 **Kural motorunu kurulumsuz, tarayıcıda deneyin:** [cloakdb.korayoner.dev](https://cloakdb.korayoner.dev/)
 (Studio: aynı Rust motoru WebAssembly'ye derlenmiş hâlde; veri sayfadan çıkmaz. Tarayıcı dili Türkçeyse Türkçe açılır, sağ üstteki EN/TR ile değiştirilir).
+
+## Komut satırı kurulumu
+
+Rust 1.89 veya daha yeni bir sürümle komut satırı aracını ve yerleşik web sunucusunu [crates.io](https://crates.io/crates/cloakdb) üzerinden kurabilirsiniz.
+
+```sh
+cargo install --locked cloakdb --version 0.8.1
+cloak --version
+```
 
 ## Denemek için
 
