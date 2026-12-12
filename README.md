@@ -62,7 +62,7 @@ against a private CA.
 With Rust 1.89 or newer, install the CLI and its built-in web server from [crates.io](https://crates.io/crates/cloakdb).
 
 ```sh
-cargo install --locked cloakdb --version 0.8.1
+cargo install --locked cloakdb --version 0.8.2
 cloak --version
 ```
 

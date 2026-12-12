@@ -41,7 +41,7 @@ Sunucu ekran görüntülerinde örnek veriler kullanıldı.
 Rust 1.89 veya daha yeni bir sürümle komut satırı aracını ve yerleşik web sunucusunu [crates.io](https://crates.io/crates/cloakdb) üzerinden kurabilirsiniz.
 
 ```sh
-cargo install --locked cloakdb --version 0.8.1
+cargo install --locked cloakdb --version 0.8.2
 cloak --version
 ```
 
