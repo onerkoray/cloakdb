@@ -67,9 +67,9 @@ pub struct App {
 const INDEX: &str = include_str!("../../../web/index.html");
 const APP_JS: &str = include_str!("../../../web/app.js");
 const APP_CSS: &str = include_str!("../../../web/app.css");
-const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
-fn asset(body: &'static str, content_type: &'static str) -> Response {
+fn asset(body: impl IntoResponse, content_type: &'static str) -> Response {
     let mut response = body.into_response();
     let headers = response.headers_mut();
     headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type));
@@ -175,6 +175,108 @@ pub async fn serve(config: ServeConfig) -> Result<(), String> {
         .route(
             "/app.css",
             get(|| async { asset(APP_CSS, "text/css; charset=utf-8") }),
+        )
+        .route(
+            "/i18n.js",
+            get(|| async {
+                asset(
+                    include_bytes!("../../../web/i18n.js").as_slice(),
+                    "text/javascript; charset=utf-8",
+                )
+            }),
+        )
+        .route(
+            "/studio-i18n.js",
+            get(|| async {
+                asset(
+                    include_bytes!("../../../ui/i18n.js").as_slice(),
+                    "text/javascript; charset=utf-8",
+                )
+            }),
+        )
+        .route(
+            "/theme.js",
+            get(|| async {
+                asset(
+                    include_bytes!("../../../ui/theme.js").as_slice(),
+                    "text/javascript; charset=utf-8",
+                )
+            }),
+        )
+        .route(
+            "/kit.css",
+            get(|| async {
+                asset(
+                    include_bytes!("../../../ui/kit.css").as_slice(),
+                    "text/css; charset=utf-8",
+                )
+            }),
+        )
+        .route(
+            "/favicon.svg",
+            get(|| async {
+                asset(
+                    include_bytes!("../../../ui/favicon.svg").as_slice(),
+                    "image/svg+xml",
+                )
+            }),
+        )
+        .route(
+            "/fonts/inter-latin-ext-wght-normal.woff2",
+            get(|| async {
+                asset(
+                    include_bytes!("../../../ui/fonts/inter-latin-ext-wght-normal.woff2")
+                        .as_slice(),
+                    "font/woff2",
+                )
+            }),
+        )
+        .route(
+            "/fonts/inter-latin-wght-normal.woff2",
+            get(|| async {
+                asset(
+                    include_bytes!("../../../ui/fonts/inter-latin-wght-normal.woff2").as_slice(),
+                    "font/woff2",
+                )
+            }),
+        )
+        .route(
+            "/fonts/jetbrains-mono-latin-ext-wght-normal.woff2",
+            get(|| async {
+                asset(
+                    include_bytes!("../../../ui/fonts/jetbrains-mono-latin-ext-wght-normal.woff2")
+                        .as_slice(),
+                    "font/woff2",
+                )
+            }),
+        )
+        .route(
+            "/fonts/jetbrains-mono-latin-wght-normal.woff2",
+            get(|| async {
+                asset(
+                    include_bytes!("../../../ui/fonts/jetbrains-mono-latin-wght-normal.woff2")
+                        .as_slice(),
+                    "font/woff2",
+                )
+            }),
+        )
+        .route(
+            "/fonts/OFL-Inter.txt",
+            get(|| async {
+                asset(
+                    include_bytes!("../../../ui/fonts/OFL-Inter.txt").as_slice(),
+                    "text/plain; charset=utf-8",
+                )
+            }),
+        )
+        .route(
+            "/fonts/OFL-JetBrainsMono.txt",
+            get(|| async {
+                asset(
+                    include_bytes!("../../../ui/fonts/OFL-JetBrainsMono.txt").as_slice(),
+                    "text/plain; charset=utf-8",
+                )
+            }),
         )
         .merge(api::routes())
         .merge(auth::routes())

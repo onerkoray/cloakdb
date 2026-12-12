@@ -22,13 +22,15 @@ CloakDB bu modeli ticari ve operasyonel veriye uyarlar:
 - Varlık anahtarlı dönüşümler marjları ve teslim sürelerini birebir korur.
 - Kod karıştırma birebirdir (bijektif); birincil anahtarlar benzersiz kalır.
 
-Web arayüzü Türkçedir; CLI, motor ve ana belgeler ([README.md](README.md)) İngilizcedir. Studio iki dillidir.
+Sunucu ve Studio arayüzleri Türkçe ve İngilizce kullanılabilir. Üst çubuktan dili ve temayı seçebilirsiniz. Tarayıcı tercihlerinizi hatırlar. Yazı tipleri ve arayüz dosyaları sunucu paketine dahildir.
+
+Sunucu ekran görüntülerinde örnek veriler kullanıldı.
 
 <p align="center"><img src="docs/img/run.png" alt="Tamamlanmış bir çalıştırma: tablo başına satır, yabancı anahtarları izleyen alt küme koşulu, yeniden tanımlama bulguları ve imzalı sonuç" width="900"></p>
 
 | İşler | Kolon kuralları | Dönüştürücüler |
 |---|---|---|
-| ![Jobs list](docs/img/jobs.png) | ![Job editor with a transformer per column](docs/img/job.png) | ![Transformer catalogue](docs/img/transformers.png) |
+| ![İş listesi](docs/img/jobs.png) | ![Kolon bazında maskeleme kuralları](docs/img/job.png) | ![Dönüştürücü kataloğu](docs/img/transformers.png) |
 
 **Kural motorunu kurulumsuz, tarayıcıda deneyin:** [cloakdb.korayoner.dev](https://cloakdb.korayoner.dev/)
 (Studio: aynı Rust motoru WebAssembly'ye derlenmiş hâlde; veri sayfadan çıkmaz. Tarayıcı dili Türkçeyse Türkçe açılır, sağ üstteki EN/TR ile değiştirilir).
