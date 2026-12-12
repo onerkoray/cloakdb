@@ -13,7 +13,7 @@
 
 use crate::App;
 use crate::store::{Store, err, new_id, now};
-use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString};
+use argon2::password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash};
 use argon2::{Algorithm, Argon2, Params, Version};
 use axum::extract::{Path, Request, State};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
@@ -134,9 +134,8 @@ pub fn hash_password(password: &str) -> Result<String, String> {
     }
     let mut salt = [0u8; 16];
     getrandom::fill(&mut salt).map_err(|e| e.to_string())?;
-    let salt = SaltString::encode_b64(&salt).map_err(|e| e.to_string())?;
     argon()
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password_with_salt(password.as_bytes(), &salt)
         .map(|h| h.to_string())
         .map_err(|e| e.to_string())
 }
@@ -856,6 +855,14 @@ mod tests {
         assert!(Role::Developer.allows(Need::Developer) && !Role::Developer.allows(Need::Approver));
         assert!(Role::Approver.allows(Need::Approver) && !Role::Approver.allows(Need::Developer));
         assert!(Role::Admin.allows(Need::Approver) && !Role::Viewer.allows(Need::Developer));
+    }
+
+    #[test]
+    fn verifies_legacy_argon2id() {
+        // Generated with hash_password in 0.8.0 (argon2 0.5).
+        let stored = "$argon2id$v=19$m=19456,t=2,p=1$0CfzY7v+NfZbiXtSbiqhCQ$haI5wPkD1H0PNkTZlPmQQdWY4q0yIbWGx0GiViNDVpc";
+        assert!(verify_password("fixture-only-password", stored));
+        assert!(!verify_password("wrong-password", stored));
     }
 
     #[test]

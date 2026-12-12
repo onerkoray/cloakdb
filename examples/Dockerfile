@@ -8,6 +8,8 @@ COPY .cargo ./.cargo
 COPY crates ./crates
 COPY postgres ./postgres
 COPY web ./web
+COPY ui/kit.css ui/theme.js ui/favicon.svg ui/i18n.js ./ui/
+COPY ui/fonts ./ui/fonts
 COPY examples/tedarik ./examples/tedarik
 COPY examples/plugins ./examples/plugins
 RUN cargo build --locked --release -p cloak-cli

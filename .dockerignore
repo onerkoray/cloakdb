@@ -9,6 +9,13 @@
 !postgres/**
 !web/
 !web/**
+!ui/
+!ui/kit.css
+!ui/theme.js
+!ui/favicon.svg
+!ui/i18n.js
+!ui/fonts/
+!ui/fonts/**
 !examples/
 !examples/Dockerfile
 !examples/tedarik/
