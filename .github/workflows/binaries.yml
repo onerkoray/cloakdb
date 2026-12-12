@@ -2,6 +2,11 @@ name: Build binaries
 
 on:
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Check registry packaging only (no uploads)
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
 
@@ -9,7 +14,27 @@ permissions:
   contents: read
 
 jobs:
+  registry-check:
+    if: github.event_name == 'workflow_dispatch' && inputs.check_only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Rehearse registry packaging without credentials
+        run: |
+          set -euo pipefail
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')"
+          cp README.md README.tr.md "$RUNNER_TEMP/"
+          (cd "$RUNNER_TEMP" && python3 "$GITHUB_WORKSPACE/.github/update_install.py" "v$version")
+          cargo fetch --locked
+          python3 scripts/package_cli.py
+          cd target/crates-io
+          cargo publish --locked --registry crates-io --dry-run -pcloakdb
+
   package:
+    if: inputs.check_only != true
     name: Package ${{ matrix.target }}
     strategy:
       fail-fast: false
@@ -163,3 +188,103 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             [[ "$version" == "cloak-cli ${GITHUB_REF_NAME#v}" ]]
           fi
+
+  registry:
+    needs: release
+    if: github.repository == 'onerkoray/cloakdb' && !contains(github.ref_name, '-') && !contains(github.ref_name, '+')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: crates-io
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check source, tag and published versions
+        id: plan
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor HEAD origin/main
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${TAG#v}"
+          [[ "$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')" == "$version" ]]
+          pending=()
+          for name in cloakdb; do
+            data=$(curl -fsSL --retry 3 -A 'onerkoray/cloakdb release (+https://github.com/onerkoray/cloakdb)' "https://crates.io/api/v1/crates/$name")
+            jq -e --arg repo "https://github.com/$GITHUB_REPOSITORY" '.crate.repository == $repo' <<<"$data"
+            if jq -e --arg v "$version" 'any(.versions[]; .num == $v)' <<<"$data"; then
+              jq -e --arg v "$version" 'any(.versions[]; .num == $v and (.yanked | not))' <<<"$data"
+            else
+              pending+=("$name")
+            fi
+            sleep 1
+          done
+          echo "pending=${pending[*]}" >> "$GITHUB_OUTPUT"
+      - name: Prepare and verify the exact packages before authentication
+        if: steps.plan.outputs.pending != ''
+        env:
+          PENDING: ${{ steps.plan.outputs.pending }}
+        run: |
+          set -euo pipefail
+          cargo fetch --locked
+          python3 scripts/package_cli.py
+          cd target/crates-io
+          cargo test --locked
+          read -ra names <<< "$PENDING"
+          cargo publish --locked --registry crates-io --dry-run "${names[@]/#/-p}"
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        if: steps.plan.outputs.pending != ''
+        id: auth
+      - name: Publish missing crates in dependency order
+        if: steps.plan.outputs.pending != ''
+        env:
+          PENDING: ${{ steps.plan.outputs.pending }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          set -euo pipefail
+          cd target/crates-io
+          read -ra names <<< "$PENDING"
+          cargo publish --registry crates-io --locked --no-verify "${names[@]/#/-p}"
+
+  install:
+    needs: registry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: {}
+    steps:
+      - name: Install from crates.io in isolation
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          export CARGO_HOME="$RUNNER_TEMP/cargo"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/build"
+          cargo install --locked cloakdb --version "=${TAG#v}"
+          actual=$("$CARGO_HOME/bin/cloak" --version)
+          [[ "$actual" == "cloak ${TAG#v}" || "$actual" == "cloakdb ${TAG#v}" ]]
+
+  documentation:
+    needs: install
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: registry-readme
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+      - name: Update installation instructions after verification
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 .github/update_install.py "$TAG"
+          git add README.md README.tr.md
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Document verified $TAG installation"
+          git push origin HEAD:main
