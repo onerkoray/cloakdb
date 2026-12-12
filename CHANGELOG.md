@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1 — 2026-12-12
+
+CloakDB 0.8.1 updates AES, AES-GCM, Argon2, FF1, SHA-2 and OS randomness dependencies. Regression tests cover encrypted connections, signing keys, password hashes and deterministic masks produced by 0.8.0.
+
+- Updated the server interface to match Studio, with English and Turkish navigation.
+- Updated the release workflow to use actions/download-artifact v8.
+
 ## 0.8.0 — 2026-12-10
 
 ### Security
