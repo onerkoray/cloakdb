@@ -91,9 +91,10 @@ jobs:
           compression-level: 0
 
   release:
-    name: Attach packages to the GitHub release
+    name: Verify packages and publish the release
+    concurrency: release-${{ github.ref }}
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: package
+    needs: [package, apple-silicon]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -103,18 +104,42 @@ jobs:
         with:
           path: packages
           merge-multiple: true
-      - name: Create or update the release
+      - name: Upload to draft, verify checksums and publish
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
-          prerelease=""
-          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
+          set -euo pipefail
+          cd packages
+          files=()
+          for target in x86_64-unknown-linux-gnu x86_64-pc-windows-msvc x86_64-apple-darwin aarch64-apple-darwin; do
+            ext=tar.gz
+            if [[ "$target" == *-windows-* ]]; then ext=zip; fi
+            file="cloakdb-$target.$ext"
+            hash=$(sha256sum "$file" | cut -d' ' -f1)
+            printf '%s  %s\n' "$hash" "$file" | cmp - "$file.sha256"
+            files+=("$file" "$file.sha256")
+          done
+
+          # Immutable releases must stay in draft until all eight assets are verified.
           if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "$REPO" --verify-tag --generate-notes $prerelease --title "CloakDB $TAG"
+            flags=()
+            if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$TAG" --repo "$REPO" --verify-tag --draft \
+              --generate-notes --title "CloakDB $TAG" "${flags[@]}"
           fi
-          gh release upload "$TAG" packages/* --repo "$REPO" --clobber
+          id=$(gh release view "$TAG" --repo "$REPO" --json databaseId,isDraft \
+            | jq -er 'select(.isDraft) | .databaseId')
+          gh release upload "$TAG" --repo "$REPO" --clobber "${files[@]}"
+          release=$(gh api "repos/$REPO/releases/$id")
+          jq -e --arg tag "$TAG" '.draft and .tag_name == $tag and (.assets | length == 8)' <<<"$release"
+          for file in "${files[@]}"; do
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            jq -e --arg name "$file" --arg hash "$digest" \
+              'any(.assets[]; .name == $name and .state == "uploaded" and .digest == $hash)' <<<"$release"
+          done
+          gh api --method PATCH "repos/$REPO/releases/$id" -F draft=false --jq .html_url
 
   apple-silicon:
     name: Run the arm64 package on Apple Silicon
