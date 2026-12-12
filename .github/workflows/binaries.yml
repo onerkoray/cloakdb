@@ -26,8 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')"
-          cp README.md README.tr.md "$RUNNER_TEMP/"
-          (cd "$RUNNER_TEMP" && python3 "$GITHUB_WORKSPACE/.github/update_install.py" "v$version")
+          python3 .github/update_install.py "v$version"
           cargo fetch --locked
           python3 scripts/package_cli.py
           cd target/crates-io
@@ -77,6 +76,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo +stable build --locked --release -p cloak-cli --target $env:TARGET
           exit $LASTEXITCODE
+      - name: Pin installation instructions inside stable archives
+        if: github.ref_type == 'tag' && !contains(github.ref_name, '-') && !contains(github.ref_name, '+')
+        shell: bash
+        run: |
+          py=$(command -v python3 || command -v python)
+          "$py" .github/update_install.py "$GITHUB_REF_NAME"
       - name: Package and checksum
         shell: pwsh
         run: |
@@ -231,6 +236,7 @@ jobs:
           PENDING: ${{ steps.plan.outputs.pending }}
         run: |
           set -euo pipefail
+          python3 .github/update_install.py "$TAG"
           cargo fetch --locked
           python3 scripts/package_cli.py
           cd target/crates-io

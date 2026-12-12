@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.2 — 2026-12-12
+
+- Stable tags publish the CLI and its embedded server as one crate using
+  Trusted Publishing. Installation from crates.io is verified before the
+  English and Turkish installation instructions are updated.
+- Binary archives and the crate include installation instructions for
+  their own version. No changes to masking or encrypted storage.
+
 ## 0.8.1 — 2026-12-12
 
 CloakDB 0.8.1 updates AES, AES-GCM, Argon2, FF1, SHA-2 and OS randomness dependencies. Regression tests cover encrypted connections, signing keys, password hashes and deterministic masks produced by 0.8.0.
