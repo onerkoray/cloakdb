@@ -137,8 +137,8 @@ impl Report {
         self.issues.is_empty()
     }
 
-    pub fn to_yaml(&self) -> Result<String, serde_yaml_ng::Error> {
-        serde_yaml_ng::to_string(self)
+    pub fn to_yaml(&self) -> Result<String, yaml_serde::Error> {
+        yaml_serde::to_string(self)
     }
 
     pub(crate) fn new(catalog: &Catalog) -> Self {
@@ -220,9 +220,9 @@ impl Catalog {
         if bytes.len() > MAX_BYTES {
             return Err(CatalogError::TooLarge);
         }
-        let value = serde_yaml_ng::from_slice::<serde_yaml_ng::Value>(bytes)
-            .map_err(|_| CatalogError::Syntax)?;
-        let catalog = serde_yaml_ng::from_value::<Self>(value).map_err(|_| CatalogError::Syntax)?;
+        let value =
+            yaml_serde::from_slice::<yaml_serde::Value>(bytes).map_err(|_| CatalogError::Syntax)?;
+        let catalog = yaml_serde::from_value::<Self>(value).map_err(|_| CatalogError::Syntax)?;
         if catalog.version != 1 || catalog.tables.is_empty() {
             return Err(CatalogError::Invalid);
         }

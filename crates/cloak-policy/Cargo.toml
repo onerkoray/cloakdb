@@ -10,7 +10,7 @@ repository.workspace = true
 [dependencies]
 cloak-faker.workspace = true
 serde.workspace = true
-serde_yaml_ng.workspace = true
+yaml_serde.workspace = true
 thiserror.workspace = true
 
 [lints]
