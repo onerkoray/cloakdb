@@ -348,8 +348,8 @@ impl Policy {
             return Err(Error::TooLarge);
         }
         // A YAML mapping rejects duplicate keys before deserializing into BTreeMap.
-        let yaml: serde_yaml_ng::Value = serde_yaml_ng::from_slice(bytes)
-            .map_err(|error| Error::Syntax(location_only(&error)))?;
+        let yaml: yaml_serde::Value =
+            yaml_serde::from_slice(bytes).map_err(|error| Error::Syntax(location_only(&error)))?;
         reject_extra_fields_on_bare_actions(&yaml)?;
         if yaml
             .get("risk")
@@ -360,7 +360,7 @@ impl Policy {
             ));
         }
         let policy: Self =
-            serde_yaml_ng::from_value(yaml).map_err(|error| Error::Syntax(error.to_string()))?;
+            yaml_serde::from_value(yaml).map_err(|error| Error::Syntax(error.to_string()))?;
         if policy.version != 1 || policy.tables.is_empty() {
             return Err(Error::Invalid(
                 "expected version 1 and at least one table".into(),
@@ -445,7 +445,7 @@ impl Policy {
 
 /// serde ignores extra keys on unit variants of internally tagged enums, so
 /// `{action: keep, domain: x}` would silently parse. Check those by hand.
-fn reject_extra_fields_on_bare_actions(yaml: &serde_yaml_ng::Value) -> Result<(), Error> {
+fn reject_extra_fields_on_bare_actions(yaml: &yaml_serde::Value) -> Result<(), Error> {
     let Some(tables) = yaml.get("tables").and_then(|t| t.as_mapping()) else {
         return Ok(());
     };
@@ -474,7 +474,7 @@ fn reject_extra_fields_on_bare_actions(yaml: &serde_yaml_ng::Value) -> Result<()
 }
 
 /// YAML syntax errors can echo document fragments; report the position only.
-fn location_only(error: &serde_yaml_ng::Error) -> String {
+fn location_only(error: &yaml_serde::Error) -> String {
     match error.location() {
         Some(at) => format!("syntax error at line {}, column {}", at.line(), at.column()),
         None => "syntax error".into(),
