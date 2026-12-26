@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Parse policies and catalogs and serialize reports with `yaml_serde`. Retain
+  `serde_yaml_ng` for the public error type of `Report::to_yaml`.
+
 ## 0.8.2 — 2026-12-12
 
 - Stable tags publish the CLI and its embedded server as one crate using

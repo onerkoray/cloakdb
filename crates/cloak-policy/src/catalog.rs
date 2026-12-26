@@ -137,8 +137,8 @@ impl Report {
         self.issues.is_empty()
     }
 
-    pub fn to_yaml(&self) -> Result<String, yaml_serde::Error> {
-        yaml_serde::to_string(self)
+    pub fn to_yaml(&self) -> Result<String, serde_yaml_ng::Error> {
+        yaml_serde::to_string(self).map_err(serde::ser::Error::custom)
     }
 
     pub(crate) fn new(catalog: &Catalog) -> Self {
@@ -363,5 +363,25 @@ pub(crate) fn rule_issue(rule: &Rule, column: &Column) -> Option<&'static str> {
         }
         // Output length is the plugin's business; the database checks it.
         Rule::Plugin { .. } => None,
+    }
+}
+
+#[cfg(test)]
+mod report_compatibility {
+    use super::Report;
+
+    #[test]
+    fn yaml_keeps_the_public_error_type_and_format() {
+        let report = Report {
+            version: 1,
+            tables: 1,
+            columns: 2,
+            issues: Vec::new(),
+        };
+        let result: Result<String, serde_yaml_ng::Error> = report.to_yaml();
+        assert_eq!(
+            result.unwrap(),
+            "version: 1\ntables: 1\ncolumns: 2\nissues: []\n"
+        );
     }
 }
