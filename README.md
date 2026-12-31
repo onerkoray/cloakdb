@@ -9,6 +9,8 @@
 ![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B-orange)
 ![PostgreSQL · MySQL · MariaDB · SQL Server](https://img.shields.io/badge/db-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB%20%7C%20SQL%20Server-336791)
 
+[Cite v0.8.2](CITATION.cff) · [DOI 10.5281/zenodo.25832490](https://doi.org/10.5281/zenodo.25832490)
+
 **Open-source test data platform for PostgreSQL, MySQL, MariaDB and SQL Server.**
 CloakDB copies production into staging, development or a partner's
 environment with every sensitive value replaced, and keeps the data useful:

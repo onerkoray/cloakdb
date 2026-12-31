@@ -6,6 +6,10 @@ authors:
   - family-names: "Öner"
     given-names: "Koray"
     orcid: "https://orcid.org/0009-0005-8730-3577"
+doi: "10.5281/zenodo.25832490"
+version: "0.8.2"
+date-released: "2026-12-12"
+commit: "c9b79607d247b62242beaa9f1a8c621d254b7d3b"
 repository-code: "https://github.com/onerkoray/cloakdb"
 url: "https://cloakdb.korayoner.dev/"
 license: Apache-2.0
